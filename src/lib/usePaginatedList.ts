@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import i18n from '@/i18n'
 import { useOS } from './osContext'
 import { ApiError } from './client'
 import type { Paginated } from './types'
@@ -64,9 +65,9 @@ export function usePaginatedList<T>(
         const message =
           err instanceof ApiError
             ? err.status === 401 || err.status === 403
-              ? 'Not authorized — check the OS security key.'
-              : err.message || `Request failed (${err.status})`
-            : 'Could not reach the AgentOS runtime.'
+              ? i18n.t('errors.unauthorized')
+              : err.message || i18n.t('errors.requestFailed', { status: err.status })
+            : i18n.t('errors.unreachable')
         setState({ rows: [], meta: null, loading: false, error: message })
       })
     return () => controller.abort()

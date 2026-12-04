@@ -1,10 +1,12 @@
 import { NavLink } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { PanelLeftClose, PanelLeft, User } from 'lucide-react'
 import { NAV } from '@/lib/nav'
 import { useOS } from '@/lib/osContext'
 import { cn } from '@/lib/utils'
 
 function Logo({ collapsed }: { collapsed: boolean }) {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center gap-2 px-1 py-1">
       <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent font-mono text-sm font-bold text-black">
@@ -12,9 +14,11 @@ function Logo({ collapsed }: { collapsed: boolean }) {
       </div>
       {!collapsed && (
         <div className="leading-tight">
-          <div className="text-sm font-semibold text-fg">Control Plane</div>
+          <div className="text-sm font-semibold text-fg">
+            {t('sidebar.controlPlane')}
+          </div>
           <div className="font-mono text-[10px] uppercase tracking-wider text-faint">
-            AgentOS
+            {t('sidebar.agentOS')}
           </div>
         </div>
       )}
@@ -29,6 +33,7 @@ export function Sidebar({
   collapsed: boolean
   onToggle: () => void
 }) {
+  const { t } = useTranslation()
   const { approvalsCount } = useOS()
   return (
     <aside
@@ -42,7 +47,7 @@ export function Sidebar({
         <button
           onClick={onToggle}
           className={cn('rounded-md p-1.5 text-faint hover:bg-hover hover:text-fg', collapsed && 'mx-auto')}
-          title={collapsed ? 'Expand' : 'Collapse'}
+          title={collapsed ? t('sidebar.expand') : t('sidebar.collapse')}
         >
           {collapsed ? <PanelLeft className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
         </button>
@@ -55,7 +60,7 @@ export function Sidebar({
               <NavLink
                 to={item.to}
                 end={item.to === '/'}
-                title={collapsed ? item.label : undefined}
+                title={collapsed ? t(item.labelKey) : undefined}
                 className={({ isActive }) =>
                   cn(
                     'group flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors',
@@ -67,7 +72,7 @@ export function Sidebar({
                 }
               >
                 <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
-                {!collapsed && <span>{item.label}</span>}
+                {!collapsed && <span>{t(item.labelKey)}</span>}
                 {!collapsed && item.to === '/approvals' && approvalsCount > 0 && (
                   <span className="ml-auto rounded-full bg-accent px-1.5 py-0.5 font-mono text-[10px] font-medium text-black">
                     {approvalsCount}
@@ -86,7 +91,7 @@ export function Sidebar({
                       )
                     }
                   >
-                    {child.label}
+                    {t(child.labelKey)}
                   </NavLink>
                 ))}
             </div>
@@ -98,7 +103,11 @@ export function Sidebar({
           <div className="flex h-7 w-7 items-center justify-center rounded-full bg-card-hover text-muted">
             <User className="h-3.5 w-3.5" />
           </div>
-          {!collapsed && <div className="text-[13px] text-muted">Control Plane</div>}
+          {!collapsed && (
+            <div className="text-[13px] text-muted">
+              {t('sidebar.controlPlane')}
+            </div>
+          )}
         </div>
       </div>
     </aside>

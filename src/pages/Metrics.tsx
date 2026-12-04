@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ChevronLeft, ChevronRight, RotateCw } from 'lucide-react'
 import { api } from '@/lib/api'
 import { useApi } from '@/lib/useApi'
@@ -58,6 +59,7 @@ function Card({
 }
 
 export function Metrics() {
+  const { t, i18n } = useTranslation()
   const { serverKey, refreshNonce, config } = useOS()
   const now = new Date()
   const [year, setYear] = useState(now.getFullYear())
@@ -106,9 +108,9 @@ export function Metrics() {
     const top = entries.slice(0, 5)
     const rest = entries.slice(5).reduce((a, [, v]) => a + v, 0)
     const segments = top.map(([label, value]) => ({ label, value }))
-    if (rest > 0) segments.push({ label: 'Others', value: rest })
+    if (rest > 0) segments.push({ label: t('metrics.others'), value: rest })
     return { segments, total: entries.reduce((a, [, v]) => a + v, 0) }
-  }, [metrics])
+  }, [metrics, t])
 
   const shiftMonth = (delta: number) => {
     const d = new Date(year, month + delta, 1)
@@ -116,12 +118,18 @@ export function Metrics() {
     setMonth(d.getMonth())
   }
 
+  const monthLabel = new Intl.DateTimeFormat(i18n.language, {
+    month: 'short'
+  })
+    .format(new Date(year, month, 1))
+    .toUpperCase()
+
   const tokens = (m: DailyMetric) => m.token_metrics?.total_tokens ?? 0
 
   return (
     <div>
       <PageHeader
-        title="Metrics"
+        title={t('metrics.title')}
         actions={
           <div className="flex items-center gap-2">
             <ExportMenu
@@ -139,7 +147,7 @@ export function Metrics() {
               className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:bg-hover hover:text-fg disabled:opacity-40"
             >
               <RotateCw className={cn('h-3.5 w-3.5', recalculating && 'animate-spin')} />
-              Recalculate
+              {t('metrics.recalculate')}
             </button>
             {refreshStatus && (
               <span
@@ -152,7 +160,7 @@ export function Metrics() {
                       : 'text-faint'
                 )}
               >
-                {refreshStatus}
+                {t(`status.${refreshStatus}`, { defaultValue: refreshStatus })}
               </span>
             )}
             <div className="flex items-center rounded-md border border-border">
@@ -160,7 +168,7 @@ export function Metrics() {
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <span className="px-3 font-mono text-[12px] text-muted">
-                {MONTHS[month]} {year}
+                {monthLabel} {year}
               </span>
               <button onClick={() => shiftMonth(1)} className="p-1.5 text-muted hover:bg-hover">
                 <ChevronRight className="h-4 w-4" />
@@ -171,8 +179,8 @@ export function Metrics() {
       >
         <DbTableHeader
           items={[
-            { label: 'Database', value: config?.os_database },
-            { label: 'Table', value: 'agno_metrics' }
+            { label: t('common.database'), value: config?.os_database },
+            { label: t('common.table'), value: 'agno_metrics' }
           ]}
         />
       </PageHeader>
@@ -186,32 +194,32 @@ export function Metrics() {
         {error && <ErrorState message={error} onRetry={reload} />}
         {data && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card title="Total tokens" total={formatCompact(sum(tokens))}>
+            <Card title={t('metrics.totalTokens')} total={formatCompact(sum(tokens))}>
               <BarChart values={seriesByDay(metrics, days, tokens)} />
             </Card>
-            <Card title="Users" total={formatCompact(Math.max(0, ...metrics.map((m) => m.users_count ?? 0)))}>
+            <Card title={t('metrics.users')} total={formatCompact(Math.max(0, ...metrics.map((m) => m.users_count ?? 0)))}>
               <BarChart values={seriesByDay(metrics, days, (m) => m.users_count ?? 0)} />
             </Card>
-            <Card title="Agent Runs" total={formatCompact(sum((m) => m.agent_runs_count ?? 0))}>
+            <Card title={t('metrics.agentRuns')} total={formatCompact(sum((m) => m.agent_runs_count ?? 0))}>
               <LineChart values={seriesByDay(metrics, days, (m) => m.agent_runs_count ?? 0)} />
             </Card>
-            <Card title="Agent Sessions" total={formatCompact(sum((m) => m.agent_sessions_count ?? 0))}>
+            <Card title={t('metrics.agentSessions')} total={formatCompact(sum((m) => m.agent_sessions_count ?? 0))}>
               <LineChart values={seriesByDay(metrics, days, (m) => m.agent_sessions_count ?? 0)} />
             </Card>
-            <Card title="Team Runs" total={formatCompact(sum((m) => m.team_runs_count ?? 0))}>
+            <Card title={t('metrics.teamRuns')} total={formatCompact(sum((m) => m.team_runs_count ?? 0))}>
               <LineChart values={seriesByDay(metrics, days, (m) => m.team_runs_count ?? 0)} />
             </Card>
-            <Card title="Team Sessions" total={formatCompact(sum((m) => m.team_sessions_count ?? 0))}>
+            <Card title={t('metrics.teamSessions')} total={formatCompact(sum((m) => m.team_sessions_count ?? 0))}>
               <LineChart values={seriesByDay(metrics, days, (m) => m.team_sessions_count ?? 0)} />
             </Card>
-            <Card title="Workflow Runs" total={formatCompact(sum((m) => m.workflow_runs_count ?? 0))}>
+            <Card title={t('metrics.workflowRuns')} total={formatCompact(sum((m) => m.workflow_runs_count ?? 0))}>
               <LineChart values={seriesByDay(metrics, days, (m) => m.workflow_runs_count ?? 0)} />
             </Card>
-            <Card title="Workflow Sessions" total={formatCompact(sum((m) => m.workflow_sessions_count ?? 0))}>
+            <Card title={t('metrics.workflowSessions')} total={formatCompact(sum((m) => m.workflow_sessions_count ?? 0))}>
               <LineChart values={seriesByDay(metrics, days, (m) => m.workflow_sessions_count ?? 0)} />
             </Card>
             {modelRuns.total > 0 && (
-              <Card title="Model runs" total={formatCompact(modelRuns.total)}>
+              <Card title={t('metrics.modelRuns')} total={formatCompact(modelRuns.total)}>
                 <Donut segments={modelRuns.segments} total={modelRuns.total} />
               </Card>
             )}

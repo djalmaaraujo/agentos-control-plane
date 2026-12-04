@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Lock, Loader2 } from 'lucide-react'
 import { apiGet, ApiError, setAuthToken } from '@/lib/client'
 
@@ -8,6 +9,7 @@ type State = 'checking' | 'authed' | 'login'
 // stored token does not match; anything else (200, or a network error the app's
 // own error states handle) counts as passing the gate.
 export function AuthGate({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
   const [state, setState] = useState<State>('checking')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -38,7 +40,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setAuthToken('')
-        setError('Wrong password.')
+        setError(t('auth.wrongPassword'))
       } else {
         // Not an auth failure — let the app in and show its own error state.
         setState('authed')
@@ -68,13 +70,13 @@ export function AuthGate({ children }: { children: ReactNode }) {
               <Lock className="h-4 w-4" />
             </div>
             <div>
-              <div className="text-sm font-semibold text-fg">Control Plane</div>
+              <div className="text-sm font-semibold text-fg">{t('sidebar.controlPlane')}</div>
               <div className="font-mono text-[10px] uppercase tracking-wider text-faint">
-                AgentOS
+                {t('sidebar.agentOS')}
               </div>
             </div>
           </div>
-          <label className="label mb-1.5 block">Password</label>
+          <label className="label mb-1.5 block">{t('auth.password')}</label>
           <input
             autoFocus
             type="password"
@@ -90,7 +92,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-md bg-accent px-3 py-2 text-sm font-medium text-black hover:opacity-90 disabled:opacity-40"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-            Sign in
+            {t('auth.signIn')}
           </button>
         </form>
       </div>

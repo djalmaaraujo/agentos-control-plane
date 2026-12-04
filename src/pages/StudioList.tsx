@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Bot, Loader2, MoreVertical, Plus, RotateCcw, Trash2, Users, Workflow } from 'lucide-react'
 import { api } from '@/lib/api'
 import { usePaginatedList } from '@/lib/usePaginatedList'
@@ -14,10 +15,17 @@ import { ComponentForm, type FormOptions } from '@/components/ComponentForm'
 import { Drawer } from '@/components/data'
 import { cn, modelLabel } from '@/lib/utils'
 
-const SLUG: Record<string, { type: ComponentType; label: string }> = {
-  agents: { type: 'agent', label: 'Agent' },
-  teams: { type: 'team', label: 'Team' },
-  workflows: { type: 'workflow', label: 'Workflow' }
+const SLUG: Record<
+  string,
+  { type: ComponentType; singleKey: string; pluralKey: string }
+> = {
+  agents: { type: 'agent', singleKey: 'studio.agent', pluralKey: 'studio.agents' },
+  teams: { type: 'team', singleKey: 'studio.team', pluralKey: 'studio.teams' },
+  workflows: {
+    type: 'workflow',
+    singleKey: 'studio.workflow',
+    pluralKey: 'studio.workflows'
+  }
 }
 
 const ICON = { agent: Bot, team: Users, workflow: Workflow }
@@ -31,6 +39,7 @@ function CreateForm({
   options: FormOptions
   onCreated: () => void
 }) {
+  const { t } = useTranslation()
   const [name, setName] = useState('')
   const [config, setConfig] = useState<Record<string, unknown>>({})
   const [busy, setBusy] = useState(false)
@@ -60,7 +69,7 @@ function CreateForm({
   return (
     <div className="space-y-4">
       <div>
-        <div className="label mb-1.5">Name</div>
+        <div className="label mb-1.5">{t('studio.name')}</div>
         <input
           autoFocus
           value={name}
@@ -76,7 +85,7 @@ function CreateForm({
         className="flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-black hover:opacity-90 disabled:opacity-40"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-        Create
+        {t('studio.create')}
       </button>
     </div>
   )
@@ -93,6 +102,7 @@ function StudioCard({
   onEdit: () => void
   onDeleted: () => void
 }) {
+  const { t } = useTranslation()
   const Icon = ICON[component.component_type]
   const [menu, setMenu] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -140,7 +150,7 @@ function StudioCard({
                 className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[12px] text-red-300 hover:bg-red-950/30"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Delete
+                {t('studio.delete')}
               </button>
             </div>
           )}
@@ -156,12 +166,12 @@ function StudioCard({
       <div className="mt-auto pt-3">
         <div className="mb-3 font-mono text-[11px] text-faint">
           {component.current_version
-            ? `Current version v${component.current_version}`
-            : 'Draft — not published yet'}
+            ? t('studio.currentVersion', { version: component.current_version })
+            : t('studio.draft')}
         </div>
         <div className="flex gap-2">
-          <PillButton onClick={onChat}>Chat</PillButton>
-          <PillButton onClick={onEdit}>Edit</PillButton>
+          <PillButton onClick={onChat}>{t('studio.chat')}</PillButton>
+          <PillButton onClick={onEdit}>{t('studio.edit')}</PillButton>
         </div>
       </div>
     </Card>
@@ -177,6 +187,7 @@ function CodeCard({
   type: ComponentType
   onChat: () => void
 }) {
+  const { t } = useTranslation()
   const Icon = ICON[type]
   return (
     <Card className="flex min-h-[150px] flex-col p-4">
@@ -188,21 +199,21 @@ function CodeCard({
           <span className="font-medium text-fg">{item.name || item.id}</span>
         </div>
         <span className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-faint">
-          code
+          {t('studio.code')}
         </span>
       </div>
 
       <div className="mt-3 space-y-1 font-mono text-[11px] text-faint">
         {item.model && <div>{modelLabel(item.model)}</div>}
-        {item.mode && <div>mode · {item.mode}</div>}
+        {item.mode && <div>{t('studio.mode', { mode: item.mode })}</div>}
       </div>
 
       <div className="mt-auto pt-3">
         <div className="mb-3 font-mono text-[11px] text-faint">
-          Defined in code — edit in your Python source
+          {t('studio.definedInCode')}
         </div>
         <div className="flex gap-2">
-          <PillButton onClick={onChat}>Chat</PillButton>
+          <PillButton onClick={onChat}>{t('studio.chat')}</PillButton>
         </div>
       </div>
     </Card>
@@ -210,6 +221,7 @@ function CodeCard({
 }
 
 export function StudioList() {
+  const { t } = useTranslation()
   const { type: slug = 'agents' } = useParams()
   const meta = SLUG[slug] ?? SLUG.agents
   const navigate = useNavigate()
@@ -253,14 +265,14 @@ export function StudioList() {
   return (
     <div>
       <PageHeader
-        title={`Studio · ${meta.label}s`}
+        title={t('studio.title', { type: t(meta.pluralKey) })}
         actions={
           <button
             onClick={() => setCreating(true)}
             className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-black hover:opacity-90"
           >
             <Plus className="h-3.5 w-3.5" />
-            New {meta.label.toLowerCase()}
+            {t('studio.newType', { type: t(meta.singleKey) })}
           </button>
         }
       />
@@ -279,15 +291,15 @@ export function StudioList() {
                 <EmptyIcon className="h-6 w-6" />
               </span>
             }
-            title="AgentOS Studio"
-            subtitle={`Get started by creating a new ${meta.label.toLowerCase()}.`}
+            title={t('studio.emptyTitle')}
+            subtitle={t('studio.emptySubtitle', { type: t(meta.singleKey) })}
             action={
               <button
                 onClick={() => setCreating(true)}
                 className="flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-black hover:opacity-90"
               >
                 <Plus className="h-4 w-4" />
-                New {meta.label.toLowerCase()}
+                {t('studio.newType', { type: t(meta.singleKey) })}
               </button>
             }
           />
@@ -296,11 +308,9 @@ export function StudioList() {
             {codeItems.length > 0 && (
               <section>
                 <div className="mb-3">
-                  <div className="label">From code · read-only</div>
+                  <div className="label">{t('studio.fromCode')}</div>
                   <p className="mt-1 text-[12px] text-faint">
-                    Defined in your AgentOS Python source. Chat with them here;
-                    edit them in code. Studio-authored {meta.label.toLowerCase()}s
-                    below are stored in the database and can be versioned and published.
+                    {t('studio.fromCodeDescription', { type: t(meta.singleKey) })}
                   </p>
                 </div>
                 <CardGrid>
@@ -317,11 +327,10 @@ export function StudioList() {
             )}
 
             <section>
-              <div className="label mb-3">Studio components</div>
+              <div className="label mb-3">{t('studio.studioComponents')}</div>
               {items.length === 0 ? (
                 <p className="text-[13px] text-faint">
-                  No Studio-authored {meta.label.toLowerCase()}s yet. Create one to
-                  version and publish it.
+                  {t('studio.noStudioItems', { type: t(meta.singleKey) })}
                 </p>
               ) : (
                 <CardGrid>
@@ -343,7 +352,7 @@ export function StudioList() {
 
             {archivedItems.length > 0 && (
               <section>
-                <div className="label mb-3">Archived</div>
+                <div className="label mb-3">{t('studio.archived')}</div>
                 <div className="space-y-1.5">
                   {archivedItems.map((c) => (
                     <div
@@ -358,7 +367,7 @@ export function StudioList() {
                         className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-faint hover:text-fg"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
-                        Restore
+                        {t('studio.restore')}
                       </button>
                     </div>
                   ))}
@@ -371,7 +380,7 @@ export function StudioList() {
 
       <Drawer
         open={creating}
-        title={`New ${meta.label.toLowerCase()}`}
+        title={t('studio.newType', { type: t(meta.singleKey) })}
         onClose={() => setCreating(false)}
       >
         <CreateForm

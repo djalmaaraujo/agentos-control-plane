@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Check, Copy, Download } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { TIME_RANGES, type TimeRangeKey } from '@/lib/timeRange'
@@ -31,6 +32,7 @@ async function copyToClipboard(text: string): Promise<boolean> {
 
 // A labelled code block with a copy-to-clipboard button.
 export function CopyBlock({ label, value }: { label: string; value: string }) {
+  const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
   return (
     <div>
@@ -46,7 +48,7 @@ export function CopyBlock({ label, value }: { label: string; value: string }) {
           className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-faint hover:text-fg"
         >
           {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
-          copy
+          {t('common.copy')}
         </button>
       </div>
       <pre className="max-h-56 overflow-auto rounded-lg border border-border bg-inset p-3 font-mono text-[11px] leading-relaxed text-muted">
@@ -82,6 +84,7 @@ export function ExportMenu({
   onCsv?: () => void
   onJson?: () => void
 }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -98,7 +101,7 @@ export function ExportMenu({
         className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:bg-hover hover:text-fg"
       >
         <Download className="h-3.5 w-3.5" />
-        Export
+        {t('common.export')}
       </button>
       {open && (
         <div className="absolute right-0 top-full z-30 mt-1 w-32 rounded-md border border-border bg-panel p-1 shadow-xl">
@@ -110,7 +113,7 @@ export function ExportMenu({
               }}
               className="block w-full rounded px-2 py-1.5 text-left text-[12px] text-muted hover:bg-hover hover:text-fg"
             >
-              Export CSV
+              {t('common.exportCsv')}
             </button>
           )}
           {onJson && (
@@ -121,7 +124,7 @@ export function ExportMenu({
               }}
               className="block w-full rounded px-2 py-1.5 text-left text-[12px] text-muted hover:bg-hover hover:text-fg"
             >
-              Export JSON
+              {t('common.exportJson')}
             </button>
           )}
         </div>
@@ -137,6 +140,7 @@ export function TimeRange({
   value: TimeRangeKey
   onChange: (k: TimeRangeKey) => void
 }) {
+  const { t } = useTranslation()
   return (
     <select
       value={value}
@@ -145,7 +149,7 @@ export function TimeRange({
     >
       {TIME_RANGES.map((r) => (
         <option key={r.key} value={r.key}>
-          {r.label}
+          {t(r.labelKey)}
         </option>
       ))}
     </select>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Plus, SlidersHorizontal, X } from 'lucide-react'
 import { api } from '@/lib/api'
 import { usePaginatedList } from '@/lib/usePaginatedList'
@@ -59,6 +60,7 @@ function FilterBar({
   initial: unknown | null
   onApply: (filter: unknown | null) => void
 }) {
+  const { t } = useTranslation()
   const fields = schema?.fields ?? []
   const [conds, setConds] = useState<Condition[]>(() => filterToConds(initial))
 
@@ -79,7 +81,7 @@ function FilterBar({
               }
               className="rounded-md border border-border bg-panel px-2 py-1.5 text-[12px] text-fg outline-none"
             >
-              <option value="">Field…</option>
+              <option value="">{t('traces.field')}</option>
               {fields.map((fl) => (
                 <option key={fl.key} value={fl.key}>
                   {fl.label}
@@ -104,7 +106,7 @@ function FilterBar({
                 onChange={(e) => setCond(i, { value: e.target.value })}
                 className="rounded-md border border-border bg-panel px-2 py-1.5 text-[12px] text-fg outline-none"
               >
-                <option value="">Value…</option>
+                <option value="">{t('traces.valuePlaceholder')}</option>
                 {f.values.map((v) => (
                   <option key={v} value={v}>
                     {v}
@@ -115,7 +117,7 @@ function FilterBar({
               <input
                 value={c.value}
                 onChange={(e) => setCond(i, { value: e.target.value })}
-                placeholder={c.op === 'IN' ? 'a, b, c' : 'value'}
+                placeholder={c.op === 'IN' ? 'a, b, c' : t('traces.value')}
                 disabled={!f}
                 className="w-48 rounded-md border border-border bg-panel px-2 py-1.5 text-[12px] text-fg outline-none disabled:opacity-40"
               />
@@ -123,7 +125,7 @@ function FilterBar({
             <button
               onClick={() => setConds((cs) => (cs.length > 1 ? cs.filter((_, j) => j !== i) : cs))}
               className="rounded p-1 text-faint hover:text-red-300"
-              title="Remove"
+              title={t('traces.remove')}
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -135,13 +137,13 @@ function FilterBar({
           onClick={() => setConds((cs) => [...cs, { key: '', op: '', value: '' }])}
           className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-faint hover:text-fg"
         >
-          <Plus className="h-3 w-3" /> Condition
+          <Plus className="h-3 w-3" /> {t('traces.condition')}
         </button>
         <button
           onClick={() => onApply(buildTraceFilter(conds))}
           className="ml-auto rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-black hover:opacity-90"
         >
-          Apply
+          {t('traces.apply')}
         </button>
         <button
           onClick={() => {
@@ -150,17 +152,18 @@ function FilterBar({
           }}
           className="rounded-md border border-border px-3 py-1.5 text-[12px] text-muted hover:bg-hover hover:text-fg"
         >
-          Clear
+          {t('traces.clear')}
         </button>
       </div>
       <p className="font-mono text-[10px] text-faint">
-        Multiple conditions are combined with AND.
+        {t('traces.andNote')}
       </p>
     </div>
   )
 }
 
 export function Traces() {
+  const { t } = useTranslation()
   const { config } = useOS()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -242,13 +245,13 @@ export function Traces() {
   return (
     <div>
       <PageHeader
-        title="Traces"
+        title={t('traces.title')}
         actions={
           <div className="flex items-center gap-2">
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter…"
+              placeholder={t('traces.filterPlaceholder')}
               className="w-56 rounded-md border border-border bg-panel px-3 py-1.5 text-[12px] text-fg outline-none focus:border-accent"
             />
             <TimeRange value={range} onChange={setRange} />
@@ -263,7 +266,7 @@ export function Traces() {
                 )}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
-                Filters
+                {t('traces.filters')}
               </button>
             )}
             <ExportMenu
@@ -279,20 +282,20 @@ export function Traces() {
           </div>
         }
       >
-        <DbTableHeader items={[{ label: 'Database', value: config?.os_database }]} />
+        <DbTableHeader items={[{ label: t('common.database'), value: config?.os_database }]} />
       </PageHeader>
 
       <div className="flex items-center gap-6 border-b border-border-soft px-8">
-        {(['sessions', 'runs'] as const).map((t) => (
+        {(['sessions', 'runs'] as const).map((tabKey) => (
           <button
-            key={t}
-            onClick={() => setTab(t)}
+            key={tabKey}
+            onClick={() => setTab(tabKey)}
             className={cn(
               'border-b-2 py-2.5 font-mono text-[11px] uppercase tracking-wider',
-              tab === t ? 'border-accent text-fg' : 'border-transparent text-faint hover:text-muted'
+              tab === tabKey ? 'border-accent text-fg' : 'border-transparent text-faint hover:text-muted'
             )}
           >
-            {t}
+            {t(`traces.${tabKey}`)}
           </button>
         ))}
         {sessionId && (
@@ -300,7 +303,7 @@ export function Traces() {
             onClick={() => setSessionId(null)}
             className="ml-auto flex items-center gap-1.5 self-center rounded border border-border px-2 py-1 font-mono text-[10px] text-muted hover:text-fg"
           >
-            session: {sessionId.slice(0, 14)}… <X className="h-3 w-3" />
+            {t('traces.sessionChip', { id: sessionId.slice(0, 14) })} <X className="h-3 w-3" />
           </button>
         )}
       </div>
@@ -321,7 +324,7 @@ export function Traces() {
               columns={[
                 {
                   key: 'name',
-                  header: 'Trace',
+                  header: t('traces.trace'),
                   render: (r) => (
                     <div className="min-w-0">
                       <div className="truncate text-fg">{r.name || r.trace_id}</div>
@@ -331,28 +334,28 @@ export function Traces() {
                     </div>
                   )
                 },
-                { key: 'status', header: 'Status', render: (r) => <StatusPill status={r.status} /> },
+                { key: 'status', header: t('traces.status'), render: (r) => <StatusPill status={r.status} /> },
                 {
                   key: 'primitive',
-                  header: 'Primitive',
+                  header: t('traces.primitive'),
                   render: (r) => (
                     <PrimitiveTag agentId={r.agent_id} teamId={r.team_id} workflowId={r.workflow_id} />
                   )
                 },
                 {
                   key: 'total_spans',
-                  header: 'Spans',
+                  header: t('traces.spans'),
                   align: 'right',
                   render: (r) => (
                     <span className="font-mono text-[12px]">
                       {r.total_spans ?? 0}
-                      {r.error_count ? <span className="text-red-400"> · {r.error_count} err</span> : null}
+                      {r.error_count ? <span className="text-red-400"> · {t('traces.errors', { count: r.error_count })}</span> : null}
                     </span>
                   )
                 },
                 {
                   key: 'duration',
-                  header: 'Duration',
+                  header: t('traces.duration'),
                   align: 'right',
                   render: (r) => (
                     <span className="font-mono text-[12px]">{formatDuration(r.duration)}</span>
@@ -360,7 +363,7 @@ export function Traces() {
                 },
                 {
                   key: 'start_time',
-                  header: 'Started',
+                  header: t('traces.started'),
                   align: 'right',
                   render: (r) => (
                     <span className="font-mono text-[12px] text-faint">
@@ -372,7 +375,7 @@ export function Traces() {
               rows={runRows}
               loading={runs.loading}
               error={runs.error}
-              empty="No traces yet."
+              empty={t('traces.empty')}
               getKey={(r) => r.trace_id}
               onRowClick={(r) => navigate(`/traces/${r.trace_id}`)}
             />
@@ -384,28 +387,28 @@ export function Traces() {
               columns={[
                 {
                   key: 'session_id',
-                  header: 'Session ID',
+                  header: t('traces.sessionID'),
                   render: (r) => (
                     <span className="font-mono text-[12px] text-fg">{r.session_id}</span>
                   )
                 },
-                { key: 'user_id', header: 'User', render: (r) => r.user_id || '—' },
+                { key: 'user_id', header: t('traces.user'), render: (r) => r.user_id || '—' },
                 {
                   key: 'primitive',
-                  header: 'Primitive',
+                  header: t('traces.primitive'),
                   render: (r) => (
                     <PrimitiveTag agentId={r.agent_id} teamId={r.team_id} workflowId={r.workflow_id} />
                   )
                 },
                 {
                   key: 'total_traces',
-                  header: 'Traces',
+                  header: t('traces.traces'),
                   align: 'right',
                   render: (r) => <span className="font-mono text-[12px]">{r.total_traces ?? 0}</span>
                 },
                 {
                   key: 'first_trace_at',
-                  header: 'First trace',
+                  header: t('traces.firstTrace'),
                   align: 'right',
                   render: (r) => (
                     <span className="font-mono text-[12px] text-faint">{formatDateTime(r.first_trace_at)}</span>
@@ -413,7 +416,7 @@ export function Traces() {
                 },
                 {
                   key: 'last_trace_at',
-                  header: 'Last trace',
+                  header: t('traces.lastTrace'),
                   align: 'right',
                   render: (r) => (
                     <span className="font-mono text-[12px] text-faint">{formatDateTime(r.last_trace_at)}</span>
@@ -423,7 +426,7 @@ export function Traces() {
               rows={sessRows}
               loading={sessions.loading}
               error={sessions.error}
-              empty="No sessions yet."
+              empty={t('traces.noSessions')}
               getKey={(r) => r.session_id}
               onRowClick={(r) => patch({ session: r.session_id, tab: null })}
             />

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Check, ChevronRight, Loader2, Wrench, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -24,6 +25,7 @@ function pretty(v: unknown): string {
 }
 
 export function ToolCallView({ call }: { call: ChatToolCall }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const hasArgs = !!call.args && Object.keys(call.args as object).length > 0
   return (
@@ -51,7 +53,7 @@ export function ToolCallView({ call }: { call: ChatToolCall }) {
         <div className="space-y-2 border-t border-border px-3 py-2.5">
           {hasArgs && (
             <div>
-              <div className="label mb-1">Arguments</div>
+              <div className="label mb-1">{t('toolCall.arguments')}</div>
               <pre className="overflow-x-auto rounded border border-border bg-inset p-2 font-mono text-[11px] text-muted">
                 {pretty(call.args)}
               </pre>
@@ -59,7 +61,7 @@ export function ToolCallView({ call }: { call: ChatToolCall }) {
           )}
           {call.result && (
             <div>
-              <div className="label mb-1">Result</div>
+              <div className="label mb-1">{t('toolCall.result')}</div>
               <pre className="max-h-56 overflow-auto whitespace-pre-wrap rounded border border-border bg-inset p-2 font-mono text-[11px] text-muted">
                 {pretty(call.result)}
               </pre>

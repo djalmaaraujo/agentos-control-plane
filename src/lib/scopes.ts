@@ -19,9 +19,9 @@ export const DEFAULT_SCOPES = [
 
 // Resources that can be run, for both the wildcard and per-component grants.
 export const RUN_RESOURCES = [
-  { kind: 'agent', resource: 'agents', label: 'Agents' },
-  { kind: 'team', resource: 'teams', label: 'Teams' },
-  { kind: 'workflow', resource: 'workflows', label: 'Workflows' }
+  { kind: 'agent', resource: 'agents', labelKey: 'nav.studioAgents' },
+  { kind: 'team', resource: 'teams', labelKey: 'nav.studioTeams' },
+  { kind: 'workflow', resource: 'workflows', labelKey: 'nav.studioWorkflows' }
 ] as const
 
 export interface GlobalScope {
@@ -32,7 +32,7 @@ export interface GlobalScope {
 
 export interface ScopeGroup {
   resource: string
-  label: string
+  labelKey: string
   scopes: GlobalScope[]
 }
 
@@ -44,41 +44,41 @@ const g = (resource: string, action: string, privileged = false): GlobalScope =>
 
 // Global resource:action scopes (data access, listing, administration).
 export const GLOBAL_SCOPE_GROUPS: ScopeGroup[] = [
-  { resource: 'config', label: 'Config', scopes: [g('config', 'read'), g('config', 'write', true)] },
-  { resource: 'registry', label: 'Registry', scopes: [g('registry', 'read')] },
-  { resource: 'agents', label: 'Agents (list)', scopes: [g('agents', 'read')] },
-  { resource: 'teams', label: 'Teams (list)', scopes: [g('teams', 'read')] },
-  { resource: 'workflows', label: 'Workflows (list)', scopes: [g('workflows', 'read')] },
+  { resource: 'config', labelKey: 'scopes.config', scopes: [g('config', 'read'), g('config', 'write', true)] },
+  { resource: 'registry', labelKey: 'scopes.registry', scopes: [g('registry', 'read')] },
+  { resource: 'agents', labelKey: 'scopes.agentsList', scopes: [g('agents', 'read')] },
+  { resource: 'teams', labelKey: 'scopes.teamsList', scopes: [g('teams', 'read')] },
+  { resource: 'workflows', labelKey: 'scopes.workflowsList', scopes: [g('workflows', 'read')] },
   {
     resource: 'sessions',
-    label: 'Sessions',
+    labelKey: 'scopes.sessions',
     scopes: [g('sessions', 'read'), g('sessions', 'write', true), g('sessions', 'delete', true)]
   },
   {
     resource: 'memories',
-    label: 'Memories',
+    labelKey: 'scopes.memories',
     scopes: [g('memories', 'read'), g('memories', 'write', true), g('memories', 'delete', true)]
   },
   {
     resource: 'learnings',
-    label: 'Learnings',
+    labelKey: 'scopes.learnings',
     scopes: [g('learnings', 'read'), g('learnings', 'write', true), g('learnings', 'delete', true)]
   },
   {
     resource: 'knowledge',
-    label: 'Knowledge',
+    labelKey: 'scopes.knowledge',
     scopes: [g('knowledge', 'read'), g('knowledge', 'write', true), g('knowledge', 'delete', true)]
   },
-  { resource: 'metrics', label: 'Metrics', scopes: [g('metrics', 'read'), g('metrics', 'write', true)] },
+  { resource: 'metrics', labelKey: 'scopes.metrics', scopes: [g('metrics', 'read'), g('metrics', 'write', true)] },
   {
     resource: 'evals',
-    label: 'Evaluations',
+    labelKey: 'scopes.evaluations',
     scopes: [g('evals', 'read'), g('evals', 'write', true), g('evals', 'delete', true)]
   },
-  { resource: 'traces', label: 'Traces', scopes: [g('traces', 'read')] },
+  { resource: 'traces', labelKey: 'scopes.traces', scopes: [g('traces', 'read')] },
   {
     resource: 'service_accounts',
-    label: 'Service accounts',
+    labelKey: 'scopes.serviceAccounts',
     scopes: [
       g('service_accounts', 'read', true),
       g('service_accounts', 'write', true),

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Check, ChevronsUpDown, Globe, Plus, Trash2 } from 'lucide-react'
 import { useOS } from '@/lib/osContext'
 import { cn } from '@/lib/utils'
 
 export function OSSwitcher() {
+  const { t } = useTranslation()
   const { servers, active, setActive, addServer, removeServer, info, healthy, loading } =
     useOS()
   const [open, setOpen] = useState(false)
@@ -42,7 +44,7 @@ export function OSSwitcher() {
       {open && (
         <div className="absolute left-0 top-full z-50 mt-1.5 w-72 rounded-lg border border-border bg-panel p-1.5 shadow-2xl">
           <div className="px-2 py-1.5">
-            <span className="label">Servers</span>
+            <span className="label">{t('commandPalette.servers')}</span>
           </div>
           {servers.map((s) => (
             <div
@@ -85,7 +87,7 @@ export function OSSwitcher() {
                 autoFocus
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Name"
+                placeholder={t('common.name')}
                 className="w-full rounded border border-border bg-inset px-2 py-1.5 text-[13px] text-fg outline-none focus:border-accent"
               />
               <input
@@ -106,13 +108,13 @@ export function OSSwitcher() {
                   }}
                   className="flex-1 rounded bg-accent px-2 py-1.5 text-[12px] font-medium text-black hover:opacity-90"
                 >
-                  Add
+                  {t('common.add')}
                 </button>
                 <button
                   onClick={() => setAdding(false)}
                   className="rounded border border-border px-2 py-1.5 text-[12px] text-muted hover:bg-hover"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
               </div>
             </div>
@@ -122,7 +124,7 @@ export function OSSwitcher() {
               className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted hover:bg-hover hover:text-fg"
             >
               <Plus className="h-3.5 w-3.5" />
-              Add server
+              {t('topbar.addServer')}
             </button>
           )}
         </div>

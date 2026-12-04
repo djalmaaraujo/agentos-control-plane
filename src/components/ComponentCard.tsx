@@ -1,4 +1,5 @@
 import { Bot, Users, Workflow as WorkflowIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import type { ComponentRef, ManifestEntry } from '@/lib/types'
 import { modelLabel } from '@/lib/utils'
 import { Badge, Card, PillButton } from './ui'
@@ -24,6 +25,7 @@ export function ComponentCard({
   onChat?: () => void
   onConfig?: () => void
 }) {
+  const { t } = useTranslation()
   const Icon = ICON[kind]
   const model = modelLabel(component.model)
   const description = manifest?.description
@@ -47,8 +49,8 @@ export function ComponentCard({
       )}
 
       <div className="mt-auto flex gap-2 pt-4">
-        {onChat && <PillButton onClick={onChat}>Chat</PillButton>}
-        <PillButton onClick={onConfig}>Config</PillButton>
+        {onChat && <PillButton onClick={onChat}>{t('component.chat')}</PillButton>}
+        <PillButton onClick={onConfig}>{t('component.config')}</PillButton>
       </div>
     </Card>
   )

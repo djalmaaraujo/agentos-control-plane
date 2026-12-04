@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { KeyRound, Loader2, LogOut, Plus, Trash2 } from 'lucide-react'
 import { useOS } from '@/lib/osContext'
 import { api } from '@/lib/api'
@@ -11,6 +12,7 @@ import { CopyBlock } from '@/components/shared'
 import { cn } from '@/lib/utils'
 
 function AuthPanel() {
+  const { t } = useTranslation()
   const [keys, setKeys] = useState<{ publicKeyPem: string; privateKeyPem: string } | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -31,10 +33,7 @@ agent_os = AgentOS(
   return (
     <div className="space-y-3">
       <p className="text-[12px] leading-relaxed text-faint">
-        Generate an RS256 keypair to enable JWT auth. Put the public key in your
-        AgentOS <span className="font-mono">verification_keys</span> and set{' '}
-        <span className="font-mono">authorization=True</span>; sign tokens with the
-        private key. Both are generated in your browser and never sent anywhere.
+        {t('settings.authDescription')}
       </p>
       <button
         onClick={async () => {
@@ -48,22 +47,22 @@ agent_os = AgentOS(
         className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-[12px] text-muted hover:bg-hover hover:text-fg"
       >
         {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <KeyRound className="h-3.5 w-3.5" />}
-        Generate RS256 keypair
+        {t('settings.generateKeypair')}
       </button>
       {keys && (
         <div className="space-y-3">
-          <CopyBlock label="Public key (verification_keys)" value={keys.publicKeyPem} />
-          <CopyBlock label="Private key (sign tokens — keep secret)" value={keys.privateKeyPem} />
-          <CopyBlock label="AgentOS config" value={snippet} />
+          <CopyBlock label={t('settings.publicKey')} value={keys.publicKeyPem} />
+          <CopyBlock label={t('settings.privateKey')} value={keys.privateKeyPem} />
+          <CopyBlock label={t('settings.agentOSConfig')} value={snippet} />
         </div>
       )}
       <div className="border-t border-border-soft pt-3">
-        <div className="label mb-2">Supported auth modes</div>
+        <div className="label mb-2">{t('settings.supportedAuthModes')}</div>
         <div className="space-y-1 text-[12px] text-faint">
-          <div><span className="font-mono text-muted">security_key</span> — shared bearer (OS_SECURITY_KEY)</div>
-          <div><span className="font-mono text-muted">jwt</span> — control-plane or self-hosted (RS256/ES256/HS256)</div>
-          <div><span className="font-mono text-muted">jwks_file</span> — third-party IDP (WorkOS, Auth0, Okta)</div>
-          <div><span className="font-mono text-muted">cookie</span> — JWTMiddleware token from a cookie</div>
+          <div><span className="font-mono text-muted">security_key</span> — {t('settings.securityKeyDesc')}</div>
+          <div><span className="font-mono text-muted">jwt</span> — {t('settings.jwtDesc')}</div>
+          <div><span className="font-mono text-muted">jwks_file</span> — {t('settings.jwksDesc')}</div>
+          <div><span className="font-mono text-muted">cookie</span> — {t('settings.cookieDesc')}</div>
         </div>
       </div>
     </div>
@@ -71,25 +70,26 @@ agent_os = AgentOS(
 }
 
 function ThemePanel() {
+  const { t } = useTranslation()
   const [theme, setThemeState] = useState<Theme>(getTheme())
-  const pick = (t: Theme) => {
-    setTheme(t)
-    setThemeState(t)
+  const pick = (nextTheme: Theme) => {
+    setTheme(nextTheme)
+    setThemeState(nextTheme)
   }
   return (
     <div className="flex items-center justify-between gap-4">
-      <span className="text-[13px] text-faint">Theme</span>
+      <span className="text-[13px] text-faint">{t('settings.theme')}</span>
       <div className="flex gap-1 rounded-md border border-border p-0.5">
-        {(['dark', 'light'] as const).map((t) => (
+        {(['dark', 'light'] as const).map((themeName) => (
           <button
-            key={t}
-            onClick={() => pick(t)}
+            key={themeName}
+            onClick={() => pick(themeName)}
             className={cn(
               'rounded px-3 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors',
-              theme === t ? 'bg-accent text-black' : 'text-faint hover:text-fg'
+              theme === themeName ? 'bg-accent text-black' : 'text-faint hover:text-fg'
             )}
           >
-            {t}
+            {t(`settings.${themeName}`)}
           </button>
         ))}
       </div>
@@ -98,6 +98,7 @@ function ThemePanel() {
 }
 
 function InterfaceRow({ type, route }: { type: string; route: string }) {
+  const { t } = useTranslation()
   const { data } = useApi((s) => api.interfaceStatus(route, s), [route])
   const ok = data?.status === 'available'
   return (
@@ -109,7 +110,7 @@ function InterfaceRow({ type, route }: { type: string; route: string }) {
         {type}
       </span>
       <span className="font-mono text-[12px] text-muted">
-        {route} {data?.status && <span className="text-faint">· {data.status}</span>}
+        {route} {data?.status && <span className="text-faint">· {t(`status.${data.status}`, { defaultValue: data.status })}</span>}
       </span>
     </div>
   )
@@ -134,6 +135,7 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
 }
 
 export function Settings() {
+  const { t } = useTranslation()
   const { info, config, servers, active, setActive, addServer, removeServer } =
     useOS()
   const [name, setName] = useState('')
@@ -149,48 +151,52 @@ export function Settings() {
 
   return (
     <div>
-      <PageHeader title="Settings" />
+      <PageHeader title={t('settings.title')} />
       <div className="mx-auto max-w-3xl space-y-4 px-8 py-6">
-        <Panel title="AgentOS">
-          <Row label="Name" value={info?.name} />
-          <Row label="OS ID" value={info?.os_id} />
-          <Row label="AgentOS version" value={info?.os_version} />
-          <Row label="Agno version" value={info?.agno_version} />
-          <Row label="Auth mode" value={info?.auth_mode} />
+        <Panel title={t('settings.agentOS')}>
+          <Row label={t('settings.name')} value={info?.name} />
+          <Row label={t('settings.osID')} value={info?.os_id} />
+          <Row label={t('settings.agentOSVersion')} value={info?.os_version} />
+          <Row label={t('settings.agnoVersion')} value={info?.agno_version} />
+          <Row label={t('settings.authMode')} value={info?.auth_mode} />
           <Row
-            label="Components"
-            value={`${info?.agent_count ?? 0} agents · ${info?.team_count ?? 0} teams · ${info?.workflow_count ?? 0} workflows`}
+            label={t('settings.components')}
+            value={t('settings.componentsValue', {
+              agents: info?.agent_count ?? 0,
+              teams: info?.team_count ?? 0,
+              workflows: info?.workflow_count ?? 0
+            })}
           />
-          <Row label="Database" value={config?.os_database} />
+          <Row label={t('settings.database')} value={config?.os_database} />
           <Row
-            label="MCP"
+            label={t('settings.mcp')}
             value={
-              info?.mcp?.enabled ? `enabled · ${info.mcp.path}` : 'disabled'
+              info?.mcp?.enabled
+                ? t('settings.mcpEnabled', { path: info.mcp.path })
+                : t('settings.mcpDisabled')
             }
           />
         </Panel>
 
-        <Panel title="Appearance">
+        <Panel title={t('settings.appearance')}>
           <ThemePanel />
         </Panel>
 
-        <Panel title="Access">
+        <Panel title={t('settings.access')}>
           <Row
-            label="Control plane login"
+            label={t('settings.controlPlaneLogin')}
             value={
               <span className={authed ? 'text-emerald-400' : 'text-faint'}>
-                {authed ? 'signed in' : 'no password (open)'}
+                {authed ? t('settings.signedIn') : t('settings.noPassword')}
               </span>
             }
           />
           <Row
-            label="API key"
-            value="injected by the proxy · never sent to the browser"
+            label={t('settings.apiKey')}
+            value={t('settings.apiKeyValue')}
           />
           <p className="mt-3 text-[11px] leading-relaxed text-faint">
-            The login gate is enabled by setting <span className="font-mono">CP_AUTH_TOKEN</span>{' '}
-            on the container. The browser sends it as <span className="font-mono">X-CP-Auth</span>;
-            the proxy rejects <span className="font-mono">/api</span> without it.
+            {t('settings.authNote')}
           </p>
           {authed && (
             <button
@@ -198,16 +204,16 @@ export function Settings() {
               className="mt-3 flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-[12px] text-muted hover:bg-hover hover:text-fg"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Log out
+              {t('settings.logOut')}
             </button>
           )}
         </Panel>
 
-        <Panel title="Authorization (JWT)">
+        <Panel title={t('settings.authorization')}>
           <AuthPanel />
         </Panel>
 
-        <Panel title="Servers">
+        <Panel title={t('settings.servers')}>
           <div className="space-y-1.5">
             {servers.map((s) => (
               <div
@@ -242,7 +248,7 @@ export function Settings() {
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Name"
+              placeholder={t('common.name')}
               className="w-40 rounded-md border border-border bg-panel px-3 py-1.5 text-[12px] text-fg outline-none focus:border-accent"
             />
             <input
@@ -262,31 +268,31 @@ export function Settings() {
               className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-black hover:opacity-90"
             >
               <Plus className="h-3.5 w-3.5" />
-              Add
+              {t('common.add')}
             </button>
           </div>
         </Panel>
 
         {interfaces.length > 0 && (
-          <Panel title="Interfaces">
+          <Panel title={t('settings.interfaces')}>
             {interfaces.map((i) => (
               <InterfaceRow key={i.route} type={i.type} route={i.route} />
             ))}
           </Panel>
         )}
 
-        <Panel title="Databases & knowledge">
+        <Panel title={t('settings.databasesKnowledge')}>
           {(config?.databases ?? []).map((db) => (
-            <Row key={db} label="Database" value={db} />
+            <Row key={db} label={t('settings.database')} value={db} />
           ))}
           {kbs.map((kb) => (
-            <Row key={kb.id} label={`KB · ${kb.name}`} value={kb.table} />
+            <Row key={kb.id} label={t('settings.kb', { name: kb.name })} value={kb.table} />
           ))}
         </Panel>
 
-        <Panel title="Available models">
+        <Panel title={t('settings.availableModels')}>
           {(config?.available_models ?? []).length === 0 ? (
-            <p className="text-[13px] text-faint">None reported.</p>
+            <p className="text-[13px] text-faint">{t('settings.noneReported')}</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {config?.available_models?.map((m) => (

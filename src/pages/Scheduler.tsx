@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Loader2, Pencil, Play, Plus, Power, X } from 'lucide-react'
 import { api } from '@/lib/api'
 import { usePaginatedList } from '@/lib/usePaginatedList'
@@ -11,6 +12,7 @@ import { Spinner } from '@/components/ui'
 import { cn } from '@/lib/utils'
 
 function ScheduleForm({ onSaved }: { onSaved: () => void }) {
+  const { t } = useTranslation()
   const { config } = useOS()
   const [name, setName] = useState('')
   const [kind, setKind] = useState<'agent' | 'team' | 'workflow'>('agent')
@@ -53,7 +55,7 @@ function ScheduleForm({ onSaved }: { onSaved: () => void }) {
   return (
     <div className="space-y-4">
       <div>
-        <div className="label mb-1.5">Name</div>
+        <div className="label mb-1.5">{t('scheduler.name')}</div>
         <input
           autoFocus
           value={name}
@@ -63,7 +65,7 @@ function ScheduleForm({ onSaved }: { onSaved: () => void }) {
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <div className="label mb-1.5">Target type</div>
+          <div className="label mb-1.5">{t('scheduler.targetType')}</div>
           <select
             value={kind}
             onChange={(e) => {
@@ -72,13 +74,13 @@ function ScheduleForm({ onSaved }: { onSaved: () => void }) {
             }}
             className="w-full rounded-md border border-border bg-panel px-3 py-2 text-sm text-muted outline-none"
           >
-            <option value="agent">Agent</option>
-            <option value="team">Team</option>
-            <option value="workflow">Workflow</option>
+            <option value="agent">{t('scheduler.agent')}</option>
+            <option value="team">{t('scheduler.team')}</option>
+            <option value="workflow">{t('scheduler.workflow')}</option>
           </select>
         </div>
         <div>
-          <div className="label mb-1.5">Target</div>
+          <div className="label mb-1.5">{t('scheduler.target')}</div>
           <select
             value={id}
             onChange={(e) => setTargetId(e.target.value)}
@@ -93,7 +95,7 @@ function ScheduleForm({ onSaved }: { onSaved: () => void }) {
         </div>
       </div>
       <div>
-        <div className="label mb-1.5">Message</div>
+        <div className="label mb-1.5">{t('scheduler.message')}</div>
         <textarea
           value={message}
           onChange={(e) => setMessage(e.target.value)}
@@ -103,7 +105,7 @@ function ScheduleForm({ onSaved }: { onSaved: () => void }) {
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <div className="label mb-1.5">Cron</div>
+          <div className="label mb-1.5">{t('scheduler.cron')}</div>
           <input
             value={cron}
             onChange={(e) => setCron(e.target.value)}
@@ -111,7 +113,7 @@ function ScheduleForm({ onSaved }: { onSaved: () => void }) {
           />
         </div>
         <div>
-          <div className="label mb-1.5">Timezone</div>
+          <div className="label mb-1.5">{t('scheduler.timezone')}</div>
           <input
             value={tz}
             onChange={(e) => setTz(e.target.value)}
@@ -126,7 +128,7 @@ function ScheduleForm({ onSaved }: { onSaved: () => void }) {
         className="flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-black hover:opacity-90 disabled:opacity-40"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-        Create schedule
+        {t('scheduler.create')}
       </button>
     </div>
   )
@@ -150,6 +152,7 @@ function ScheduleEdit({
   onSaved: () => void
   onCancel: () => void
 }) {
+  const { t } = useTranslation()
   const [name, setName] = useState(schedule.name ?? '')
   const [cron, setCron] = useState(schedule.cron_expr ?? '')
   const [tz, setTz] = useState(schedule.timezone ?? '')
@@ -185,25 +188,25 @@ function ScheduleEdit({
   return (
     <div className="space-y-4">
       <div>
-        <div className="label mb-1.5">Name</div>
+        <div className="label mb-1.5">{t('scheduler.name')}</div>
         <input value={name} onChange={(e) => setName(e.target.value)} className={cls} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <div className="label mb-1.5">Cron</div>
+          <div className="label mb-1.5">{t('scheduler.cron')}</div>
           <input value={cron} onChange={(e) => setCron(e.target.value)} className={cls + ' font-mono'} />
         </div>
         <div>
-          <div className="label mb-1.5">Timezone</div>
+          <div className="label mb-1.5">{t('scheduler.timezone')}</div>
           <input value={tz} onChange={(e) => setTz(e.target.value)} className={cls + ' font-mono'} />
         </div>
       </div>
       <div>
-        <div className="label mb-1.5">Description</div>
+        <div className="label mb-1.5">{t('scheduler.description')}</div>
         <input value={description} onChange={(e) => setDescription(e.target.value)} className={cls} />
       </div>
       <div>
-        <div className="label mb-1.5">Message</div>
+        <div className="label mb-1.5">{t('scheduler.message')}</div>
         <textarea
           value={message}
           onChange={(e) => setMessage(e.target.value)}
@@ -219,13 +222,13 @@ function ScheduleEdit({
           className="flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-black hover:opacity-90 disabled:opacity-40"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-          Save changes
+          {t('scheduler.saveChanges')}
         </button>
         <button
           onClick={onCancel}
           className="flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm text-muted hover:bg-hover hover:text-fg"
         >
-          <X className="h-4 w-4" /> Cancel
+          <X className="h-4 w-4" /> {t('scheduler.cancel')}
         </button>
       </div>
     </div>
@@ -239,6 +242,7 @@ function ScheduleDetail({
   schedule: Schedule
   onEdit: () => void
 }) {
+  const { t } = useTranslation()
   const { data, loading } = useApi(
     (s) => api.scheduleRuns(schedule.id, { limit: 20 }, s),
     [schedule.id]
@@ -250,35 +254,35 @@ function ScheduleDetail({
         onClick={onEdit}
         className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[12px] text-muted hover:bg-hover hover:text-fg"
       >
-        <Pencil className="h-3.5 w-3.5" /> Edit schedule
+        <Pencil className="h-3.5 w-3.5" /> {t('scheduler.editSchedule')}
       </button>
       <div className="grid grid-cols-2 gap-4">
-        <Field label="Cron" value={<span className="font-mono text-[12px]">{schedule.cron_expr}</span>} />
-        <Field label="Timezone" value={schedule.timezone} />
-        <Field label="Next run" value={formatDateTime(schedule.next_run_at)} />
+        <Field label={t('scheduler.cron')} value={<span className="font-mono text-[12px]">{schedule.cron_expr}</span>} />
+        <Field label={t('scheduler.timezone')} value={schedule.timezone} />
+        <Field label={t('scheduler.nextRun')} value={formatDateTime(schedule.next_run_at)} />
         <Field
-          label="State"
+          label={t('scheduler.state')}
           value={
             <span className={schedule.enabled ? 'text-emerald-400' : 'text-faint'}>
-              {schedule.enabled ? 'Enabled' : 'Disabled'}
+              {schedule.enabled ? t('scheduler.enabled') : t('scheduler.disabled')}
             </span>
           }
         />
       </div>
-      {schedule.description && <Field label="Description" value={schedule.description} />}
+      {schedule.description && <Field label={t('scheduler.description')} value={schedule.description} />}
       {schedule.payload?.message != null && (
         <Field
-          label="Message"
+          label={t('scheduler.message')}
           value={<span className="text-[13px]">{String(schedule.payload.message)}</span>}
         />
       )}
       <div>
         <div className="label mb-2">
-          Run history {data?.meta?.total_count != null && <span className="text-faint">{data.meta.total_count}</span>}
+          {t('scheduler.runHistory')} {data?.meta?.total_count != null && <span className="text-faint">{data.meta.total_count}</span>}
         </div>
         {loading && <Spinner className="h-4 w-4 text-faint" />}
         {!loading && runs.length === 0 && (
-          <p className="text-sm text-faint">No runs yet.</p>
+          <p className="text-sm text-faint">{t('scheduler.noRuns')}</p>
         )}
         <div className="space-y-2">
           {runs.map((r: ScheduleRun) => (
@@ -305,6 +309,7 @@ function ScheduleDetail({
 }
 
 export function Scheduler() {
+  const { t } = useTranslation()
   const [selected, setSelected] = useState<Schedule | null>(null)
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -327,19 +332,19 @@ export function Scheduler() {
   return (
     <div>
       <PageHeader
-        title="Scheduler"
+        title={t('scheduler.title')}
         actions={
           <button
             onClick={() => setCreating(true)}
             className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-black hover:opacity-90"
           >
             <Plus className="h-3.5 w-3.5" />
-            New schedule
+            {t('scheduler.newSchedule')}
           </button>
         }
       >
         <span className="text-[12px] text-faint">
-          {meta?.total_count ?? 0} schedules
+          {t('scheduler.scheduleCount', { count: meta?.total_count ?? 0 })}
         </span>
       </PageHeader>
 
@@ -348,7 +353,7 @@ export function Scheduler() {
           columns={[
             {
               key: 'name',
-              header: 'Name',
+              header: t('scheduler.name'),
               render: (r) => (
                 <div className="min-w-0">
                   <div className="text-fg">{r.name || r.id}</div>
@@ -362,7 +367,7 @@ export function Scheduler() {
             },
             {
               key: 'cron_expr',
-              header: 'Cron',
+              header: t('scheduler.cron'),
               render: (r) => (
                 <span className="font-mono text-[12px] text-muted">
                   {r.cron_expr} <span className="text-faint">{r.timezone}</span>
@@ -371,7 +376,7 @@ export function Scheduler() {
             },
             {
               key: 'next_run_at',
-              header: 'Next run',
+              header: t('scheduler.nextRun'),
               render: (r) => (
                 <span className="font-mono text-[12px] text-faint">
                   {formatDateTime(r.next_run_at)}
@@ -380,7 +385,7 @@ export function Scheduler() {
             },
             {
               key: 'enabled',
-              header: 'State',
+              header: t('scheduler.state'),
               render: (r) => (
                 <span
                   className={cn(
@@ -394,7 +399,7 @@ export function Scheduler() {
                       r.enabled ? 'bg-emerald-400' : 'bg-faint'
                     )}
                   />
-                  {r.enabled ? 'Enabled' : 'Disabled'}
+                  {r.enabled ? t('scheduler.enabled') : t('scheduler.disabled')}
                 </span>
               )
             },
@@ -409,7 +414,7 @@ export function Scheduler() {
                 >
                   <button
                     disabled={busy === r.id}
-                    title="Trigger now"
+                    title={t('scheduler.triggerNow')}
                     onClick={() => act(r.id, () => api.triggerSchedule(r.id))}
                     className="rounded border border-border p-1.5 text-muted hover:bg-hover hover:text-fg disabled:opacity-40"
                   >
@@ -417,7 +422,7 @@ export function Scheduler() {
                   </button>
                   <button
                     disabled={busy === r.id}
-                    title={r.enabled ? 'Disable' : 'Enable'}
+                    title={r.enabled ? t('scheduler.disable') : t('scheduler.enable')}
                     onClick={() =>
                       act(r.id, () =>
                         r.enabled
@@ -439,14 +444,14 @@ export function Scheduler() {
           rows={rows}
           loading={loading}
           error={error}
-          empty="No schedules yet."
+          empty={t('scheduler.empty')}
           getKey={(r) => r.id}
           onRowClick={setSelected}
         />
         <Pager page={page} totalPages={meta?.total_pages ?? 1} onPage={setPage} />
       </div>
 
-      <Drawer open={creating} title="New schedule" onClose={() => setCreating(false)}>
+      <Drawer open={creating} title={t('scheduler.newSchedule')} onClose={() => setCreating(false)}>
         <ScheduleForm
           onSaved={() => {
             setCreating(false)

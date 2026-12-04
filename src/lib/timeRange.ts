@@ -1,9 +1,9 @@
 // Shared time-range presets for traces/metrics-style views.
 export const TIME_RANGES = [
-  { key: 'all', label: 'All time' },
-  { key: '24h', label: 'Last 24h' },
-  { key: '7d', label: 'Last 7 days' },
-  { key: '30d', label: 'Last 30 days' }
+  { key: 'all', labelKey: 'timeRange.all' },
+  { key: '24h', labelKey: 'timeRange.24h' },
+  { key: '7d', labelKey: 'timeRange.7d' },
+  { key: '30d', labelKey: 'timeRange.30d' }
 ] as const
 
 export type TimeRangeKey = (typeof TIME_RANGES)[number]['key']

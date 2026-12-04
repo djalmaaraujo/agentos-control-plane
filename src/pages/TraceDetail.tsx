@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   Bot,
   ChevronDown,
@@ -203,6 +204,7 @@ function Timeline({
 }
 
 function Payload({ value }: { value: unknown }) {
+  const { t } = useTranslation()
   const [formatted, setFormatted] = useState(true)
   const asString = typeof value === 'string' ? value : JSON.stringify(value)
   let pretty = asString
@@ -222,13 +224,13 @@ function Payload({ value }: { value: unknown }) {
           onClick={() => setFormatted(false)}
           className={cn('rounded px-2 py-1 font-mono uppercase', !formatted ? 'bg-hoverstrong text-fg' : 'text-faint')}
         >
-          Text
+          {t('traceDetail.text')}
         </button>
         <button
           onClick={() => setFormatted(true)}
           className={cn('rounded px-2 py-1 font-mono uppercase', formatted ? 'bg-hoverstrong text-fg' : 'text-faint')}
         >
-          Formatted
+          {t('traceDetail.formatted')}
         </button>
       </div>
       <pre className="max-h-[40vh] overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-inset p-3 font-mono text-[12px] leading-relaxed text-muted">
@@ -239,6 +241,7 @@ function Payload({ value }: { value: unknown }) {
 }
 
 function SpanDetail({ span }: { span: TraceSpan }) {
+  const { t } = useTranslation()
   const [tab, setTab] = useState<'info' | 'metadata'>('info')
   const { Icon, color } = spanIcon(span.type)
   return (
@@ -249,21 +252,21 @@ function SpanDetail({ span }: { span: TraceSpan }) {
         </span>
         <span className="flex-1 truncate font-semibold text-fg">{span.name}</span>
         <span className="font-mono text-[11px] uppercase tracking-wider text-faint">
-          latency {dur(span.duration)}
+          {t('traceDetail.latency', { duration: dur(span.duration) })}
         </span>
         <StatusPill status={span.status} />
       </div>
       <div className="flex gap-6 border-b border-border px-5">
-        {(['info', 'metadata'] as const).map((t) => (
+        {(['info', 'metadata'] as const).map((tabKey) => (
           <button
-            key={t}
-            onClick={() => setTab(t)}
+            key={tabKey}
+            onClick={() => setTab(tabKey)}
             className={cn(
               'border-b-2 py-3 font-mono text-[11px] uppercase tracking-wider',
-              tab === t ? 'border-accent text-fg' : 'border-transparent text-faint hover:text-muted'
+              tab === tabKey ? 'border-accent text-fg' : 'border-transparent text-faint hover:text-muted'
             )}
           >
-            {t}
+            {t(`traceDetail.${tabKey}`)}
           </button>
         ))}
       </div>
@@ -272,18 +275,18 @@ function SpanDetail({ span }: { span: TraceSpan }) {
           <>
             {span.input !== undefined && span.input !== null && (
               <div>
-                <div className="label mb-2">Input</div>
+                <div className="label mb-2">{t('traceDetail.input')}</div>
                 <Payload value={span.input} />
               </div>
             )}
             {span.output !== undefined && span.output !== null && (
               <div>
-                <div className="label mb-2">Output</div>
+                <div className="label mb-2">{t('traceDetail.output')}</div>
                 <Payload value={span.output} />
               </div>
             )}
             {span.input == null && span.output == null && (
-              <p className="text-sm text-faint">No input or output recorded.</p>
+              <p className="text-sm text-faint">{t('traceDetail.noInputOutput')}</p>
             )}
           </>
         ) : (
@@ -295,8 +298,9 @@ function SpanDetail({ span }: { span: TraceSpan }) {
 }
 
 function Metadata({ meta }: { meta?: Record<string, unknown> }) {
+  const { t } = useTranslation()
   if (!meta || Object.keys(meta).length === 0)
-    return <p className="text-sm text-faint">No metadata.</p>
+    return <p className="text-sm text-faint">{t('traceDetail.noMetadata')}</p>
   return (
     <div className="space-y-4">
       {Object.entries(meta).map(([k, v]) => (
@@ -318,6 +322,7 @@ export function TraceDetail({
   traceId: string
   onBack: () => void
 }) {
+  const { t } = useTranslation()
   const { data, loading, error, reload } = useApi<TDetail>(
     (s) => api.trace(traceId, s),
     [traceId]
@@ -326,8 +331,8 @@ export function TraceDetail({
   const [view, setView] = useState<'tree' | 'timeline'>('tree')
   // The root span carries no input/output in the tree — they live at trace level.
   const tree = useMemo(() => {
-    const t = data?.tree ?? []
-    return t.map((root) => ({
+    const treeData = data?.tree ?? []
+    return treeData.map((root) => ({
       ...root,
       input: root.input ?? data?.input,
       output: root.output ?? data?.output
@@ -343,7 +348,7 @@ export function TraceDetail({
           className="flex items-center gap-2 text-sm text-muted hover:text-fg"
         >
           <ChevronLeft className="h-4 w-4" />
-          {data?.name ?? 'Trace'}
+          {data?.name ?? t('traceDetail.trace')}
         </button>
         <div className="flex items-center gap-3">
           <span className="font-mono text-[12px] text-muted">
@@ -368,32 +373,32 @@ export function TraceDetail({
         <>
           <div className="grid grid-cols-2 gap-3 px-8 py-4 md:grid-cols-5">
             <div>
-              <div className="label mb-1">Created at</div>
+              <div className="label mb-1">{t('traceDetail.createdAt')}</div>
               <div className="rounded-md border border-border bg-panel px-3 py-2 font-mono text-[12px] text-muted">
                 {formatDateTime(data.created_at || data.start_time)}
               </div>
             </div>
-            <CopyField label="Trace ID" value={data.trace_id} />
-            <CopyField label="Run ID" value={data.run_id} />
-            <CopyField label="Session ID" value={data.session_id} />
-            <CopyField label="User ID" value={data.user_id} />
+            <CopyField label={t('traceDetail.traceID')} value={data.trace_id} />
+            <CopyField label={t('traceDetail.runID')} value={data.run_id} />
+            <CopyField label={t('traceDetail.sessionID')} value={data.session_id} />
+            <CopyField label={t('traceDetail.userID')} value={data.user_id} />
           </div>
 
           <div className="grid flex-1 grid-cols-1 gap-4 overflow-hidden px-8 pb-8 lg:grid-cols-2">
             <div className="overflow-y-auto rounded-lg border border-border bg-card">
               <div className="flex items-center justify-between border-b border-border px-4 py-3">
-                <span className="label">{data.total_spans ?? tree.length} spans</span>
+                <span className="label">{t('traceDetail.spans', { count: data.total_spans ?? tree.length })}</span>
                 <div className="flex items-center gap-0.5 rounded-md border border-border p-0.5">
-                  {(['tree', 'timeline'] as const).map((v) => (
+                  {(['tree', 'timeline'] as const).map((viewKey) => (
                     <button
-                      key={v}
-                      onClick={() => setView(v)}
+                      key={viewKey}
+                      onClick={() => setView(viewKey)}
                       className={cn(
                         'rounded px-2 py-1 font-mono text-[10px] uppercase',
-                        view === v ? 'bg-hoverstrong text-fg' : 'text-faint'
+                        view === viewKey ? 'bg-hoverstrong text-fg' : 'text-faint'
                       )}
                     >
-                      {v}
+                      {t(`traceDetail.${viewKey}`)}
                     </button>
                   ))}
                 </div>
@@ -409,7 +414,7 @@ export function TraceDetail({
                 <SpanDetail span={current} />
               ) : (
                 <div className="flex h-full items-center justify-center text-sm text-faint">
-                  Select a span
+                  {t('traceDetail.selectSpan')}
                 </div>
               )}
             </div>

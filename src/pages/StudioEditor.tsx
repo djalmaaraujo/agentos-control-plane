@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { ChevronLeft, Loader2, Check, Eye } from 'lucide-react'
 import { api } from '@/lib/api'
 import { useApi } from '@/lib/useApi'
@@ -23,6 +24,7 @@ const API_ROUTE: Record<ComponentType, { base: string; idParam: string; mcpTool:
 }
 
 function ApiAccessPanel({ type, id }: { type: ComponentType; id: string }) {
+  const { t } = useTranslation()
   const r = API_ROUTE[type]
   const curl = `curl -X POST "$AGENTOS_URL/${r.base}/${id}/runs" \\
   -H "Authorization: Bearer $OS_SECURITY_KEY" \\
@@ -33,14 +35,12 @@ function ApiAccessPanel({ type, id }: { type: ComponentType; id: string }) {
 ${r.mcpTool}(${r.idParam}="${id}", message="Hello")`
   return (
     <div className="mt-6">
-      <div className="label mb-2">API access</div>
+      <div className="label mb-2">{t('studioEditor.apiAccess')}</div>
       <p className="mb-3 text-[12px] leading-relaxed text-faint">
-        Published — reachable over REST and the OS MCP server. Set{' '}
-        <span className="font-mono">$AGENTOS_URL</span> and{' '}
-        <span className="font-mono">$OS_SECURITY_KEY</span> to your values.
+        {t('studioEditor.apiDescription')}
       </p>
       <div className="space-y-3">
-        <CopyBlock label="REST · run" value={curl} />
+        <CopyBlock label={t('studioEditor.restRun')} value={curl} />
         <CopyBlock label={`MCP · ${r.mcpTool}`} value={mcp} />
       </div>
     </div>
@@ -58,6 +58,7 @@ export function StudioEditor({
   onBack: () => void
   onChanged: () => void
 }) {
+  const { t } = useTranslation()
   const { data, loading, reload } = useApi<ComponentConfig>(
     (s) => api.componentCurrentConfig(component.component_id, s),
     [component.component_id]
@@ -123,7 +124,7 @@ export function StudioEditor({
           <ChevronLeft className="h-4 w-4" />
           {component.name || component.component_id}
           <span className="font-mono text-[10px] uppercase text-faint">
-            {component.component_type}
+            {t(`studio.${component.component_type}`)}
           </span>
         </button>
         <div className="flex items-center gap-2">
@@ -131,15 +132,19 @@ export function StudioEditor({
             <button
               onClick={publish}
               disabled={busy || !!draft}
-              title={draft ? 'Save first, then publish' : 'Publish current version'}
+              title={
+                draft
+                  ? t('studioEditor.saveFirst')
+                  : t('studioEditor.publishCurrent')
+              }
               className="rounded-md border border-border px-3 py-1.5 text-[12px] text-muted hover:bg-hover hover:text-fg disabled:opacity-40"
             >
-              Publish
+              {t('studioEditor.publish')}
             </button>
           )}
           {data?.stage === 'published' && (
             <span className="rounded border border-emerald-900/60 px-2 py-1 font-mono text-[10px] uppercase text-emerald-400">
-              published
+              {t('common.published')}
             </span>
           )}
           <button
@@ -148,7 +153,7 @@ export function StudioEditor({
             className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-black hover:opacity-90 disabled:opacity-40"
           >
             {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Save as new version
+            {t('studioEditor.saveNewVersion')}
           </button>
         </div>
       </div>
@@ -195,7 +200,13 @@ export function StudioEditor({
           >
             <div className="mb-4 font-mono text-[11px] uppercase tracking-wider text-faint">
               v{data?.version ?? component.current_version ?? '—'}
-              {data?.stage && <span> · {data.stage}</span>}
+              {data?.stage && (
+                <span>
+                  {' '}
+                  ·{' '}
+                  {t(`status.${data.stage}`, { defaultValue: data.stage })}
+                </span>
+              )}
             </div>
             <ComponentForm
               type={component.component_type}
@@ -207,7 +218,7 @@ export function StudioEditor({
               <ApiAccessPanel type={component.component_type} id={component.component_id} />
             )}
             <div className="mt-6">
-              <div className="label mb-2">Versions</div>
+              <div className="label mb-2">{t('studioEditor.versions')}</div>
               {versions.loading && <Spinner className="h-4 w-4 text-faint" />}
               <div className="space-y-1.5">
                 {(versions.data ?? [])
@@ -235,13 +246,13 @@ export function StudioEditor({
                           <button
                             onClick={() => viewVersion(v.version)}
                             className="text-faint hover:text-fg"
-                            title="View config"
+                            title={t('studioEditor.viewConfig')}
                           >
                             <Eye className="h-3.5 w-3.5" />
                           </button>
                           {isCurrent ? (
                             <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-emerald-400">
-                              <Check className="h-3 w-3" /> current
+                              <Check className="h-3 w-3" /> {t('studioEditor.current')}
                             </span>
                           ) : (
                             <>
@@ -249,7 +260,7 @@ export function StudioEditor({
                                 onClick={() => setCurrent(v.version)}
                                 className="font-mono text-[10px] uppercase tracking-wider text-faint hover:text-fg"
                               >
-                                Set current
+                                {t('studioEditor.setCurrent')}
                               </button>
                               <ConfirmDelete onConfirm={() => deleteVersion(v.version)} />
                             </>
@@ -269,7 +280,15 @@ export function StudioEditor({
         title={
           <span className="font-mono text-[13px]">
             v{viewing?.version}
-            {viewing?.stage && <span className="text-faint"> · {viewing.stage}</span>}
+            {viewing?.stage && (
+              <span className="text-faint">
+                {' '}
+                ·{' '}
+                {t(`status.${viewing.stage}`, {
+                  defaultValue: viewing.stage
+                })}
+              </span>
+            )}
           </span>
         }
         onClose={() => setViewing(null)}
@@ -283,6 +302,7 @@ export function StudioEditor({
 // Route wrapper: /studio/:type/:id — loads the component by id so the editor has
 // its own shareable URL and unmounts cleanly when the tab changes.
 export function StudioEditorRoute() {
+  const { t } = useTranslation()
   const { type = 'agents', id = '' } = useParams()
   const navigate = useNavigate()
   const options = useFormOptions()
@@ -298,12 +318,12 @@ export function StudioEditorRoute() {
   if (!data)
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3">
-        <p className="text-sm text-faint">Component not found.</p>
+        <p className="text-sm text-faint">{t('studioEditor.componentNotFound')}</p>
         <button
           onClick={back}
           className="rounded-md border border-border px-3 py-1.5 text-[12px] text-muted hover:bg-hover hover:text-fg"
         >
-          Back
+          {t('studioEditor.back')}
         </button>
       </div>
     )

@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 export function Placeholder({
   title,
@@ -9,6 +10,7 @@ export function Placeholder({
   icon: LucideIcon
   note?: string
 }) {
+  const { t } = useTranslation()
   return (
     <div className="mx-auto max-w-[1400px] px-8 py-8">
       <div className="flex items-center gap-3">
@@ -17,10 +19,10 @@ export function Placeholder({
       </div>
       <div className="mt-8 rounded-lg border border-dashed border-border px-6 py-16 text-center">
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint">
-          Coming soon
+          {t('placeholder.comingSoon')}
         </p>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-          {note ?? `The ${title} section is not built yet.`}
+          {note ?? t('placeholder.notBuilt', { title })}
         </p>
       </div>
     </div>
