@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { MessageCircle } from 'lucide-react'
 import { useOS } from '@/lib/osContext'
 import type { ComponentRef, OSConfig } from '@/lib/types'
@@ -38,6 +39,7 @@ function ComponentSection({
   onChat: (kind: 'agent' | 'team' | 'workflow', c: ComponentRef) => void
   onConfig: (kind: 'agent' | 'team' | 'workflow', c: ComponentRef) => void
 }) {
+  const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false)
   if (items.length === 0) return null
 
@@ -64,7 +66,7 @@ function ComponentSection({
           onClick={() => setExpanded((e) => !e)}
           className="mt-3 rounded-md border border-border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:bg-hover hover:text-fg"
         >
-          {expanded ? 'Show less' : `Show more (+${items.length - COLLAPSE_AT})`}
+          {expanded ? t('home.showLess') : t('home.showMore', { count: items.length - COLLAPSE_AT })}
         </button>
       )}
     </section>
@@ -72,11 +74,12 @@ function ComponentSection({
 }
 
 function InterfacesSection({ config }: { config: OSConfig }) {
+  const { t } = useTranslation()
   const interfaces = config.interfaces ?? []
   if (interfaces.length === 0) return null
   return (
     <section>
-      <SectionHeader>Interfaces</SectionHeader>
+      <SectionHeader>{t('home.interfaces')}</SectionHeader>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {interfaces.map((iface) => (
           <Card
@@ -102,6 +105,7 @@ function InterfacesSection({ config }: { config: OSConfig }) {
 }
 
 export function Home() {
+  const { t } = useTranslation()
   const { config: data, loading, error, refresh } = useOS()
   const navigate = useNavigate()
   const reload = refresh
@@ -142,12 +146,12 @@ export function Home() {
     <div className="mx-auto max-w-[1400px] px-8 py-8">
       {isEmpty ? (
         <EmptyState>
-          This AgentOS has no agents, teams or workflows registered yet.
+          {t('home.empty')}
         </EmptyState>
       ) : (
         <div className="space-y-2">
           <ComponentSection
-            title="Agents"
+            title={t('nav.studioAgents')}
             kind="agent"
             items={data.agents ?? []}
             config={data}
@@ -155,7 +159,7 @@ export function Home() {
             onConfig={openConfig}
           />
           <ComponentSection
-            title="Teams"
+            title={t('nav.studioTeams')}
             kind="team"
             items={data.teams ?? []}
             config={data}
@@ -163,7 +167,7 @@ export function Home() {
             onConfig={openConfig}
           />
           <ComponentSection
-            title="Workflows"
+            title={t('nav.studioWorkflows')}
             kind="workflow"
             items={data.workflows ?? []}
             config={data}

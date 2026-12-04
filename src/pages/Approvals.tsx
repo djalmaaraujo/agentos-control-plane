@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Check, X } from 'lucide-react'
 import { api } from '@/lib/api'
 import { usePaginatedList } from '@/lib/usePaginatedList'
@@ -15,6 +16,7 @@ import {
 } from '@/components/data'
 
 export function Approvals() {
+  const { t } = useTranslation()
   const [selected, setSelected] = useState<Approval | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const { rows, meta, loading, error, page, setPage, reload } =
@@ -37,9 +39,9 @@ export function Approvals() {
 
   return (
     <div>
-      <PageHeader title="Approvals">
+      <PageHeader title={t('approvals.title')}>
         <span className="text-[12px] text-faint">
-          Tool calls waiting for a human. {meta?.total_count ?? 0} total.
+          {t('approvals.subtitle', { count: meta?.total_count ?? 0 })}
         </span>
       </PageHeader>
 
@@ -48,7 +50,7 @@ export function Approvals() {
           columns={[
             {
               key: 'tool_name',
-              header: 'Tool',
+              header: t('approvals.tool'),
               render: (r) => (
                 <span className="font-mono text-[13px] text-fg">
                   {r.tool_name || r.id}
@@ -57,19 +59,19 @@ export function Approvals() {
             },
             {
               key: 'component',
-              header: 'Component',
+              header: t('approvals.component'),
               render: (r) => (
                 <PrimitiveTag agentId={r.agent_id} teamId={r.team_id} />
               )
             },
             {
               key: 'status',
-              header: 'Status',
+              header: t('approvals.status'),
               render: (r) => <StatusPill status={r.status} />
             },
             {
               key: 'created_at',
-              header: 'Requested',
+              header: t('approvals.requested'),
               render: (r) => (
                 <span className="font-mono text-[12px] text-faint">
                   {formatDateTime(r.created_at)}
@@ -88,7 +90,7 @@ export function Approvals() {
                   >
                     <button
                       disabled={busy === r.id}
-                      title="Approve"
+                      title={t('approvals.approve')}
                       onClick={() => resolve(r.id, true)}
                       className="rounded border border-emerald-900/60 p-1.5 text-emerald-400 hover:bg-emerald-950/30 disabled:opacity-40"
                     >
@@ -96,7 +98,7 @@ export function Approvals() {
                     </button>
                     <button
                       disabled={busy === r.id}
-                      title="Reject"
+                      title={t('approvals.reject')}
                       onClick={() => resolve(r.id, false)}
                       className="rounded border border-red-900/60 p-1.5 text-red-400 hover:bg-red-950/30 disabled:opacity-40"
                     >
@@ -109,14 +111,14 @@ export function Approvals() {
           rows={rows}
           loading={loading}
           error={error}
-          empty="Nothing waiting for approval."
+          empty={t('approvals.empty')}
           getKey={(r) => r.id}
           onRowClick={setSelected}
         />
         <Pager page={page} totalPages={meta?.total_pages ?? 1} onPage={setPage} />
       </div>
 
-      <Drawer open={!!selected} title="Approval" onClose={() => setSelected(null)}>
+      <Drawer open={!!selected} title={t('approvals.titleSingular')} onClose={() => setSelected(null)}>
         {selected && <JsonBlock value={selected} />}
       </Drawer>
     </div>

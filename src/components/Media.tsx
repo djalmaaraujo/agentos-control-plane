@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Paperclip } from 'lucide-react'
 import type { MediaItem } from '@/lib/runs'
 
@@ -10,6 +11,7 @@ function srcOf(m: MediaItem): string | null {
 // Render the media attached to a run turn: images/video/audio inline, other
 // files as a download chip. Handles inline base64 and URLs.
 export function MediaView({ items }: { items?: MediaItem[] }) {
+  const { t } = useTranslation()
   const media = items ?? []
   if (media.length === 0) return null
   return (
@@ -21,7 +23,7 @@ export function MediaView({ items }: { items?: MediaItem[] }) {
             <img
               key={i}
               src={src}
-              alt={m.filename || 'image'}
+              alt={m.filename || t('media.image')}
               className="max-h-56 rounded-lg border border-border"
             />
           )
@@ -45,7 +47,7 @@ export function MediaView({ items }: { items?: MediaItem[] }) {
             className="flex items-center gap-2 rounded-md border border-border bg-inset px-3 py-2 text-[12px] text-muted hover:text-fg"
           >
             <Paperclip className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{m.filename || m.mime_type || 'file'}</span>
+            <span className="truncate">{m.filename || m.mime_type || t('media.file')}</span>
           </a>
         )
       })}

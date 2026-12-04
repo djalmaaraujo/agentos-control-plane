@@ -17,54 +17,54 @@ import {
 } from 'lucide-react'
 
 export interface NavItem {
-  label: string
+  labelKey: string
   to: string
   icon: LucideIcon
-  children?: { label: string; to: string }[]
+  children?: { labelKey: string; to: string }[]
 }
 
 export const NAV: NavItem[] = [
-  { label: 'Home', to: '/', icon: Home },
-  { label: 'Chat', to: '/chat', icon: MessageSquare },
-  { label: 'Sessions', to: '/sessions', icon: Play },
-  { label: 'Traces', to: '/traces', icon: ListTree },
+  { labelKey: 'nav.home', to: '/', icon: Home },
+  { labelKey: 'nav.chat', to: '/chat', icon: MessageSquare },
+  { labelKey: 'nav.sessions', to: '/sessions', icon: Play },
+  { labelKey: 'nav.traces', to: '/traces', icon: ListTree },
   {
-    label: 'Studio',
+    labelKey: 'nav.studio',
     to: '/studio/agents',
     icon: Blocks,
     children: [
-      { label: 'Agents', to: '/studio/agents' },
-      { label: 'Teams', to: '/studio/teams' },
-      { label: 'Workflows', to: '/studio/workflows' },
-      { label: 'Registry', to: '/studio/registry' }
+      { labelKey: 'nav.studioAgents', to: '/studio/agents' },
+      { labelKey: 'nav.studioTeams', to: '/studio/teams' },
+      { labelKey: 'nav.studioWorkflows', to: '/studio/workflows' },
+      { labelKey: 'nav.studioRegistry', to: '/studio/registry' }
     ]
   },
   {
-    label: 'Learning',
+    labelKey: 'nav.learning',
     to: '/learning/user-memories',
     icon: GraduationCap,
     children: [
-      { label: 'User Memories', to: '/learning/user-memories' },
-      { label: 'User Profiles', to: '/learning/user-profiles' },
-      { label: 'Entity Memories', to: '/learning/entity-memories' },
-      { label: 'Session Context', to: '/learning/session-context' },
-      { label: 'Decision Logs', to: '/learning/decision-logs' }
+      { labelKey: 'nav.learningUserMemories', to: '/learning/user-memories' },
+      { labelKey: 'nav.learningUserProfiles', to: '/learning/user-profiles' },
+      { labelKey: 'nav.learningEntityMemories', to: '/learning/entity-memories' },
+      { labelKey: 'nav.learningSessionContext', to: '/learning/session-context' },
+      { labelKey: 'nav.learningDecisionLogs', to: '/learning/decision-logs' }
     ]
   },
-  { label: 'Memory', to: '/memory', icon: Brain },
-  { label: 'Knowledge', to: '/knowledge', icon: BookOpen },
-  { label: 'Metrics', to: '/metrics', icon: BarChart3 },
-  { label: 'Evaluations', to: '/evaluations', icon: ClipboardCheck },
-  { label: 'Approvals', to: '/approvals', icon: ShieldCheck },
-  { label: 'Scheduler', to: '/scheduler', icon: CalendarClock },
+  { labelKey: 'nav.memory', to: '/memory', icon: Brain },
+  { labelKey: 'nav.knowledge', to: '/knowledge', icon: BookOpen },
+  { labelKey: 'nav.metrics', to: '/metrics', icon: BarChart3 },
+  { labelKey: 'nav.evaluations', to: '/evaluations', icon: ClipboardCheck },
+  { labelKey: 'nav.approvals', to: '/approvals', icon: ShieldCheck },
+  { labelKey: 'nav.scheduler', to: '/scheduler', icon: CalendarClock },
   {
-    label: 'Manage OS',
+    labelKey: 'nav.manageOS',
     to: '/manage/service-accounts',
     icon: Server,
     children: [
-      { label: 'Service Accounts', to: '/manage/service-accounts' },
-      { label: 'Databases', to: '/manage/databases' }
+      { labelKey: 'nav.serviceAccounts', to: '/manage/service-accounts' },
+      { labelKey: 'nav.databases', to: '/manage/databases' }
     ]
   },
-  { label: 'Settings', to: '/settings', icon: Settings }
+  { labelKey: 'nav.settings', to: '/settings', icon: Settings }
 ]

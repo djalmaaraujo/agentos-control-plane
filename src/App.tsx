@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Settings as SettingsIcon } from 'lucide-react'
 import { Layout } from '@/components/Layout'
 import { Home } from '@/pages/Home'
@@ -22,6 +23,7 @@ import { Settings } from '@/pages/Settings'
 import { Placeholder } from '@/pages/Placeholder'
 
 export default function App() {
+  const { t } = useTranslation()
   return (
     <Routes>
       <Route element={<Layout />}>
@@ -49,9 +51,9 @@ export default function App() {
           path="*"
           element={
             <Placeholder
-              title="Not found"
+              title={t('placeholder.notFound')}
               icon={SettingsIcon}
-              note="This route does not exist."
+              note={t('placeholder.notFoundNote')}
             />
           }
         />

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { api } from '@/lib/api'
 import { useApi } from '@/lib/useApi'
 import type { RegistryItem } from '@/lib/types'
@@ -17,15 +18,15 @@ const GROUP_ORDER = [
   'workflow'
 ]
 const GROUP_LABEL: Record<string, string> = {
-  model: 'Models',
-  tool: 'Tools',
-  function: 'Functions',
-  db: 'Databases',
-  knowledge: 'Knowledge',
-  learning: 'Learning',
-  agent: 'Agents',
-  team: 'Teams',
-  workflow: 'Workflows'
+  model: 'registry.groups.model',
+  tool: 'registry.groups.tool',
+  function: 'registry.groups.function',
+  db: 'registry.groups.db',
+  knowledge: 'registry.groups.knowledge',
+  learning: 'registry.groups.learning',
+  agent: 'registry.groups.agent',
+  team: 'registry.groups.team',
+  workflow: 'registry.groups.workflow'
 }
 
 function RegistryCard({
@@ -35,6 +36,7 @@ function RegistryCard({
   item: RegistryItem
   onOpen: () => void
 }) {
+  const { t } = useTranslation()
   const fns = item.metadata?.functions ?? []
   const shown = fns.slice(0, 6)
   return (
@@ -66,13 +68,14 @@ function RegistryCard({
         onClick={onOpen}
         className="mt-4 self-start font-mono text-[10px] uppercase tracking-wider text-faint hover:text-fg"
       >
-        See details ↗
+        {t('registry.seeDetails')}
       </button>
     </Card>
   )
 }
 
 export function Registry() {
+  const { t } = useTranslation()
   const { data, loading, error, reload } = useApi(
     (s) => api.registry({ limit: 100 }, s),
     []
@@ -94,10 +97,9 @@ export function Registry() {
 
   return (
     <div>
-      <PageHeader title="Studio · Registry">
+      <PageHeader title={t('registry.title')}>
         <span className="text-[12px] text-faint">
-          Tools, models and resources this OS can build with.{' '}
-          {data?.meta?.total_count ?? 0} total.
+          {t('registry.subtitle', { count: data?.meta?.total_count ?? 0 })}
         </span>
       </PageHeader>
 
@@ -111,7 +113,7 @@ export function Registry() {
         {data &&
           groups.map((g) => (
             <section key={g.key}>
-              <SectionHeader>{g.label}</SectionHeader>
+              <SectionHeader>{t(g.label)}</SectionHeader>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {g.items.map((it) => (
                   <RegistryCard key={it.id} item={it} onOpen={() => setSelected(it)} />

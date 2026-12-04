@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   ArrowUp,
   Bot,
@@ -47,6 +48,7 @@ interface ChatMsg {
 }
 
 function Reasoning({ text }: { text: string }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   return (
     <div className="mb-2 rounded-lg border border-border bg-inset">
@@ -57,7 +59,7 @@ function Reasoning({ text }: { text: string }) {
         <ChevronRight className={cn('h-3.5 w-3.5 text-faint transition-transform', open && 'rotate-90')} />
         <Brain className="h-3.5 w-3.5 text-purple-400" />
         <span className="font-mono text-[11px] uppercase tracking-wider text-faint">
-          Reasoning
+          {t('chat.reasoning')}
         </span>
       </button>
       {open && (
@@ -106,6 +108,7 @@ function SessionRow({
   onPick: (id: string) => void
   onChanged: () => void
 }) {
+  const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(sess.session_name ?? '')
   const [confirmDel, setConfirmDel] = useState(false)
@@ -163,7 +166,7 @@ function SessionRow({
       </button>
       {confirmDel ? (
         <div className="flex items-center gap-1">
-          <span className="text-[11px] text-red-300">Delete?</span>
+          <span className="text-[11px] text-red-300">{t('chat.deleteQuestion')}</span>
           <button onClick={del} disabled={busy} className="text-red-400 hover:text-red-300">
             <Check className="h-3.5 w-3.5" />
           </button>
@@ -173,10 +176,10 @@ function SessionRow({
         </div>
       ) : (
         <div className="hidden items-center gap-1.5 group-hover:flex">
-          <button onClick={() => setEditing(true)} className="text-faint hover:text-fg" title="Rename">
+          <button onClick={() => setEditing(true)} className="text-faint hover:text-fg" title={t('chat.rename')}>
             <Pencil className="h-3.5 w-3.5" />
           </button>
-          <button onClick={() => setConfirmDel(true)} className="text-faint hover:text-red-300" title="Delete">
+          <button onClick={() => setConfirmDel(true)} className="text-faint hover:text-red-300" title={t('chat.delete')}>
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -200,6 +203,7 @@ function SessionsPanel({
   componentName: string
   onPick: (id: string) => void
 }) {
+  const { t } = useTranslation()
   const { data, loading, error, reload } = useApi(
     (s) =>
       api.sessions(
@@ -215,7 +219,7 @@ function SessionsPanel({
       open={open}
       title={
         <span>
-          Sessions · <span className="text-muted">{componentName}</span>
+          {t('chat.sessionsTitle', { name: componentName })}
           {typeof total === 'number' && (
             <span className="ml-2 font-mono text-[11px] text-faint">{total}</span>
           )}
@@ -226,7 +230,7 @@ function SessionsPanel({
       {loading && <Spinner className="h-4 w-4 text-faint" />}
       {error && <p className="text-sm text-red-300">{error}</p>}
       {!loading && rows.length === 0 && (
-        <p className="text-sm text-faint">No sessions for {componentName} yet.</p>
+        <p className="text-sm text-faint">{t('chat.noSessions', { name: componentName })}</p>
       )}
       <div className="space-y-1">
         {rows.map((sess: Session) => (
@@ -244,6 +248,7 @@ function SessionsPanel({
 }
 
 export function Chat() {
+  const { t } = useTranslation()
   const { config } = useOS()
   const [params, setParams] = useSearchParams()
   const type = (params.get('type') as Kind) || 'agent'
@@ -331,7 +336,7 @@ export function Chat() {
       setMessages(runsToMessages(runs))
       sessionId.current = sid
     } catch {
-      setMessages([{ role: 'assistant', content: '⚠️ Could not load session.' }])
+      setMessages([{ role: 'assistant', content: t('chat.couldNotLoad') }])
     } finally {
       setLoadingSession(false)
     }
@@ -467,9 +472,9 @@ export function Chat() {
           onChange={(e) => setType(e.target.value as Kind)}
           className="rounded-md border border-border bg-panel px-2.5 py-1.5 text-[12px] text-muted outline-none hover:bg-hover"
         >
-          <option value="agent">Agents</option>
-          <option value="team">Teams</option>
-          <option value="workflow">Workflows</option>
+          <option value="agent">{t('chat.agents')}</option>
+          <option value="team">{t('chat.teams')}</option>
+          <option value="workflow">{t('chat.workflows')}</option>
         </select>
         <select
           value={current?.id ?? ''}
@@ -498,7 +503,7 @@ export function Chat() {
             className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:bg-hover hover:text-fg"
           >
             <History className="h-3.5 w-3.5" />
-            Sessions
+            {t('chat.sessions')}
           </button>
           {type !== 'workflow' && messages.length > 0 && (
             <button
@@ -506,7 +511,7 @@ export function Chat() {
               className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:bg-hover hover:text-fg"
             >
               <GitFork className="h-3.5 w-3.5" />
-              Fork
+              {t('chat.fork')}
             </button>
           )}
           <button
@@ -514,7 +519,7 @@ export function Chat() {
             className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:bg-hover hover:text-fg"
           >
             <Plus className="h-3.5 w-3.5" />
-            New session
+            {t('chat.newSession')}
           </button>
         </div>
       </div>
@@ -531,7 +536,7 @@ export function Chat() {
                 {type === 'team' ? <Users className="h-5 w-5" /> : <Bot className="h-5 w-5" />}
               </div>
               <div className="mt-4 text-lg font-semibold text-fg">
-                {current?.name || current?.id || 'Chat'}
+                {current?.name || current?.id || t('nav.chat')}
               </div>
               {manifest?.description && (
                 <p className="mt-1 max-w-md text-sm text-muted">{manifest.description}</p>
@@ -631,7 +636,9 @@ export function Chat() {
               }
             }}
             rows={1}
-            placeholder={`Message ${current?.name || current?.id || '…'}`}
+            placeholder={t('chat.messagePlaceholder', {
+              name: current?.name || current?.id || '…'
+            })}
             className="max-h-40 flex-1 resize-none bg-transparent py-1.5 text-[14px] text-fg outline-none placeholder:text-faint"
           />
           {streaming ? (
@@ -644,7 +651,7 @@ export function Chat() {
                     .cancelRun(type, current.id, runId.current, sessionId.current ?? undefined)
                     .catch(() => {})
               }}
-              title="Stop"
+              title={t('chat.stop')}
               className="flex h-8 w-8 items-center justify-center rounded-lg bg-hoverstrong text-fg hover:bg-hoverstrong"
             >
               <Square className="h-3.5 w-3.5 fill-current" />
@@ -660,7 +667,9 @@ export function Chat() {
           )}
         </div>
         <div className="mx-auto mt-2 max-w-3xl text-center font-mono text-[10px] uppercase tracking-wider text-faint">
-          {current ? `${type} · ${current.name || current.id}` : 'no component'}
+          {current
+            ? `${t(`chat.${type === 'agent' ? 'agents' : type === 'team' ? 'teams' : 'workflows'}`)} · ${current.name || current.id}`
+            : t('chat.noComponent')}
         </div>
       </div>
 

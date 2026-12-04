@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Loader2, Plus, RotateCw, Search } from 'lucide-react'
 import { api } from '@/lib/api'
 import { usePaginatedList } from '@/lib/usePaginatedList'
@@ -23,6 +24,7 @@ function AddContentForm({
   knowledgeId: string
   onAdded: () => void
 }) {
+  const { t } = useTranslation()
   const [source, setSource] = useState<'text' | 'url' | 'file'>('text')
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
@@ -69,13 +71,13 @@ function AddContentForm({
               (source === s ? 'bg-hoverstrong text-fg' : 'text-faint')
             }
           >
-            {s}
+            {t(`knowledge.source${s.charAt(0).toUpperCase()}${s.slice(1)}`)}
           </button>
         ))}
       </div>
 
       <div>
-        <div className="label mb-1.5">Name</div>
+        <div className="label mb-1.5">{t('knowledge.nameLabel')}</div>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -83,7 +85,7 @@ function AddContentForm({
         />
       </div>
       <div>
-        <div className="label mb-1.5">Description</div>
+        <div className="label mb-1.5">{t('knowledge.descriptionLabel')}</div>
         <input
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -93,7 +95,7 @@ function AddContentForm({
 
       {source === 'text' && (
         <div>
-          <div className="label mb-1.5">Text</div>
+          <div className="label mb-1.5">{t('knowledge.textLabel')}</div>
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -104,7 +106,7 @@ function AddContentForm({
       )}
       {source === 'url' && (
         <div>
-          <div className="label mb-1.5">URL</div>
+          <div className="label mb-1.5">{t('knowledge.urlLabel')}</div>
           <input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
@@ -115,7 +117,7 @@ function AddContentForm({
       )}
       {source === 'file' && (
         <div>
-          <div className="label mb-1.5">File</div>
+          <div className="label mb-1.5">{t('knowledge.fileLabel')}</div>
           <input
             type="file"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
@@ -131,13 +133,14 @@ function AddContentForm({
         className="flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-black hover:opacity-90 disabled:opacity-40"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-        Add content
+        {t('knowledge.addButton')}
       </button>
     </div>
   )
 }
 
 function SearchPanel({ knowledgeId }: { knowledgeId: string }) {
+  const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [hits, setHits] = useState<KnowledgeSearchHit[] | null>(null)
   const [busy, setBusy] = useState(false)
@@ -169,7 +172,7 @@ function SearchPanel({ knowledgeId }: { knowledgeId: string }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && run()}
-          placeholder="Semantic search…"
+          placeholder={t('knowledge.semanticSearch')}
           className="flex-1 rounded-md border border-border bg-panel px-3 py-2 text-sm text-fg outline-none focus:border-accent"
         />
         <button
@@ -178,12 +181,12 @@ function SearchPanel({ knowledgeId }: { knowledgeId: string }) {
           className="flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-black hover:opacity-90 disabled:opacity-40"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-          Search
+          {t('knowledge.search')}
         </button>
       </div>
       {error && <p className="text-[12px] text-red-300">{error}</p>}
       {hits && hits.length === 0 && (
-        <p className="text-sm text-faint">No matches.</p>
+        <p className="text-sm text-faint">{t('knowledge.noMatches')}</p>
       )}
       <div className="space-y-3">
         {(hits ?? []).map((h, i) => (
@@ -194,7 +197,7 @@ function SearchPanel({ knowledgeId }: { knowledgeId: string }) {
               </span>
               {typeof h.reranking_score === 'number' && (
                 <span className="shrink-0 font-mono text-[10px] text-faint">
-                  score {h.reranking_score.toFixed(3)}
+                  {t('knowledge.score', { score: h.reranking_score.toFixed(3) })}
                 </span>
               )}
             </div>
@@ -211,6 +214,7 @@ function SearchPanel({ knowledgeId }: { knowledgeId: string }) {
 }
 
 function RefreshButton({ id, onDone }: { id: string; onDone: () => void }) {
+  const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
   return (
     <button
@@ -225,7 +229,7 @@ function RefreshButton({ id, onDone }: { id: string; onDone: () => void }) {
         }
       }}
       className="text-faint hover:text-fg"
-      title="Refresh (re-embed)"
+      title={t('knowledge.refresh')}
     >
       <RotateCw className={busy ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
     </button>
@@ -233,6 +237,7 @@ function RefreshButton({ id, onDone }: { id: string; onDone: () => void }) {
 }
 
 export function Knowledge() {
+  const { t } = useTranslation()
   const { config } = useOS()
   const instances = useMemo(
     () => config?.knowledge?.knowledge_instances ?? [],
@@ -257,7 +262,7 @@ export function Knowledge() {
   return (
     <div>
       <PageHeader
-        title="Knowledge"
+        title={t('knowledge.title')}
         actions={
           instances.length > 0 && (
             <div className="flex items-center gap-2">
@@ -278,7 +283,7 @@ export function Knowledge() {
                 className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[12px] text-muted hover:bg-hover hover:text-fg disabled:opacity-40"
               >
                 <Search className="h-3.5 w-3.5" />
-                Search
+                {t('knowledge.search')}
               </button>
               <button
                 onClick={() => setAdding(true)}
@@ -286,7 +291,7 @@ export function Knowledge() {
                 className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-black hover:opacity-90 disabled:opacity-40"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Add content
+                {t('knowledge.addButton')}
               </button>
             </div>
           )
@@ -294,9 +299,9 @@ export function Knowledge() {
       >
         <DbTableHeader
           items={[
-            { label: 'Database', value: config?.os_database },
-            { label: 'Table', value: active?.table },
-            { label: 'Documents', value: meta?.total_count ?? '—' }
+            { label: t('common.database'), value: config?.os_database },
+            { label: t('common.table'), value: active?.table },
+            { label: t('knowledge.documents'), value: meta?.total_count ?? '—' }
           ]}
         />
       </PageHeader>
@@ -306,12 +311,12 @@ export function Knowledge() {
           columns={[
             {
               key: 'name',
-              header: 'Name',
+              header: t('knowledge.name'),
               render: (r) => <span className="text-fg">{r.name || r.id}</span>
             },
             {
               key: 'type',
-              header: 'Type',
+              header: t('knowledge.type'),
               render: (r) => (
                 <span className="font-mono text-[11px] uppercase text-muted">
                   {r.type || '—'}
@@ -320,12 +325,12 @@ export function Knowledge() {
             },
             {
               key: 'status',
-              header: 'Status',
+              header: t('knowledge.status'),
               render: (r) => <StatusPill status={r.status} />
             },
             {
               key: 'updated_at',
-              header: 'Updated',
+              header: t('knowledge.updated'),
               align: 'right',
               render: (r) => (
                 <span className="font-mono text-[12px] text-faint">
@@ -354,7 +359,7 @@ export function Knowledge() {
           loading={loading}
           error={error}
           empty={
-            kid ? 'This knowledge base is empty.' : 'No knowledge base configured.'
+            kid ? t('knowledge.emptyActive') : t('knowledge.emptyNone')
           }
           getKey={(r) => r.id}
           onRowClick={setSelected}
@@ -366,7 +371,7 @@ export function Knowledge() {
         open={searching}
         title={
           <span>
-            Search · <span className="text-muted">{active?.name}</span>
+            {t('knowledge.searchTitle', { name: active?.name })}
           </span>
         }
         onClose={() => setSearching(false)}
@@ -374,7 +379,7 @@ export function Knowledge() {
         {kid && <SearchPanel key={kid} knowledgeId={kid} />}
       </Drawer>
 
-      <Drawer open={adding} title="Add content" onClose={() => setAdding(false)}>
+      <Drawer open={adding} title={t('knowledge.addTitle')} onClose={() => setAdding(false)}>
         {kid && (
           <AddContentForm
             knowledgeId={kid}
@@ -395,21 +400,21 @@ export function Knowledge() {
           <div className="space-y-5">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <div className="label mb-1">Name</div>
+                <div className="label mb-1">{t('knowledge.name')}</div>
                 <div className="text-[13px] text-fg">{selected.name || '—'}</div>
               </div>
               <div>
-                <div className="label mb-1">Type</div>
+                <div className="label mb-1">{t('knowledge.type')}</div>
                 <div className="font-mono text-[12px] uppercase text-muted">
                   {selected.type || '—'}
                 </div>
               </div>
               <div>
-                <div className="label mb-1">Status</div>
+                <div className="label mb-1">{t('knowledge.status')}</div>
                 <StatusPill status={selected.status} />
               </div>
               <div>
-                <div className="label mb-1">Size</div>
+                <div className="label mb-1">{t('knowledge.size')}</div>
                 <div className="font-mono text-[12px] text-muted">
                   {selected.size ?? '—'}
                 </div>
@@ -417,13 +422,13 @@ export function Knowledge() {
             </div>
             {selected.description && (
               <div>
-                <div className="label mb-1">Description</div>
+                <div className="label mb-1">{t('knowledge.description')}</div>
                 <div className="text-[13px] text-muted">{selected.description}</div>
               </div>
             )}
             {selected.metadata && Object.keys(selected.metadata).length > 0 && (
               <div>
-                <div className="label mb-2">Metadata</div>
+                <div className="label mb-2">{t('knowledge.metadata')}</div>
                 <JsonBlock value={selected.metadata} />
               </div>
             )}

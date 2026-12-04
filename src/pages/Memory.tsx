@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Loader2, Plus, Sparkles, Trash2, Check, X } from 'lucide-react'
 import { api } from '@/lib/api'
 import { usePaginatedList } from '@/lib/usePaginatedList'
@@ -15,6 +16,7 @@ function MemoryForm({
   existing?: MemoryRow
   onSaved: () => void
 }) {
+  const { t } = useTranslation()
   const [memory, setMemory] = useState(existing?.memory ?? '')
   const [userId, setUserId] = useState(existing?.user_id ?? '')
   const [topics, setTopics] = useState((existing?.topics ?? []).join(', '))
@@ -44,7 +46,7 @@ function MemoryForm({
   return (
     <div className="space-y-4">
       <div>
-        <div className="label mb-1.5">Memory</div>
+        <div className="label mb-1.5">{t('memory.memory')}</div>
         <textarea
           autoFocus
           value={memory}
@@ -54,7 +56,7 @@ function MemoryForm({
         />
       </div>
       <div>
-        <div className="label mb-1.5">User ID</div>
+        <div className="label mb-1.5">{t('memory.userID')}</div>
         <input
           value={userId}
           onChange={(e) => setUserId(e.target.value)}
@@ -62,7 +64,7 @@ function MemoryForm({
         />
       </div>
       <div>
-        <div className="label mb-1.5">Topics (comma-separated)</div>
+        <div className="label mb-1.5">{t('memory.topicsHint')}</div>
         <input
           value={topics}
           onChange={(e) => setTopics(e.target.value)}
@@ -76,20 +78,21 @@ function MemoryForm({
         className="flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-black hover:opacity-90 disabled:opacity-40"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-        {existing ? 'Save changes' : 'Create memory'}
+        {existing ? t('memory.saveChanges') : t('memory.createMemory')}
       </button>
     </div>
   )
 }
 
 function DeleteCell({ id, onDone }: { id?: string; onDone: () => void }) {
+  const { t } = useTranslation()
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   if (!id) return null
   if (confirm) {
     return (
       <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-        <span className="text-[11px] text-red-300">Delete?</span>
+        <span className="text-[11px] text-red-300">{t('memory.deleteQuestion')}</span>
         <button
           disabled={busy}
           onClick={async () => {
@@ -116,7 +119,7 @@ function DeleteCell({ id, onDone }: { id?: string; onDone: () => void }) {
       <button
         onClick={() => setConfirm(true)}
         className="text-faint hover:text-red-300"
-        title="Delete memory"
+        title={t('memory.deleteMemory')}
       >
         <Trash2 className="h-3.5 w-3.5" />
       </button>
@@ -141,6 +144,7 @@ function Topics({ topics }: { topics?: string[] }) {
 }
 
 export function Memory() {
+  const { t } = useTranslation()
   const { config } = useOS()
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<MemoryRow | null>(null)
@@ -191,7 +195,7 @@ export function Memory() {
   return (
     <div>
       <PageHeader
-        title="Memory"
+        title={t('memory.memory')}
         actions={
           <div className="flex items-center gap-2">
             {sel.size > 0 && (
@@ -201,13 +205,13 @@ export function Memory() {
                 className="flex items-center gap-1.5 rounded-md border border-red-900/60 px-3 py-1.5 text-[12px] text-red-300 hover:bg-red-950/30 disabled:opacity-40"
               >
                 {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-                Delete {sel.size}
+                {t('memory.deleteSelected', { count: sel.size })}
               </button>
             )}
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search memories…"
+              placeholder={t('memory.searchPlaceholder')}
               className="w-56 rounded-md border border-border bg-panel px-3 py-1.5 text-[12px] text-fg outline-none focus:border-accent"
             />
             <button
@@ -216,23 +220,23 @@ export function Memory() {
               className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:bg-hover hover:text-fg disabled:opacity-40"
             >
               <Sparkles className={optimizing ? 'h-3.5 w-3.5 animate-pulse' : 'h-3.5 w-3.5'} />
-              Optimize
+              {t('memory.optimize')}
             </button>
             <button
               onClick={() => setCreating(true)}
               className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-black hover:opacity-90"
             >
               <Plus className="h-3.5 w-3.5" />
-              New
+              {t('memory.new')}
             </button>
           </div>
         }
       >
         <DbTableHeader
           items={[
-            { label: 'Database', value: config?.os_database },
-            { label: 'Table', value: 'agno_memories' },
-            { label: 'Total', value: meta?.total_count ?? '—' }
+            { label: t('common.database'), value: config?.os_database },
+            { label: t('common.table'), value: 'agno_memories' },
+            { label: t('common.total'), value: meta?.total_count ?? '—' }
           ]}
         />
       </PageHeader>
@@ -242,25 +246,25 @@ export function Memory() {
           columns={[
             {
               key: 'memory',
-              header: 'Memory',
+              header: t('memory.memory'),
               render: (r) => (
                 <span className="text-fg">{r.memory || '—'}</span>
               )
             },
             {
               key: 'topics',
-              header: 'Topics',
+              header: t('memory.topics'),
               render: (r) => <Topics topics={r.topics} />
             },
             {
               key: 'component',
-              header: 'Added by',
+              header: t('memory.addedBy'),
               render: (r) => <PrimitiveTag agentId={r.agent_id} teamId={r.team_id} />
             },
-            { key: 'user_id', header: 'User', render: (r) => r.user_id || '—' },
+            { key: 'user_id', header: t('memory.user'), render: (r) => r.user_id || '—' },
             {
               key: 'updated_at',
-              header: 'Updated',
+              header: t('memory.updated'),
               align: 'right',
               render: (r) => (
                 <span className="font-mono text-[12px] text-faint">
@@ -278,7 +282,7 @@ export function Memory() {
           rows={rows}
           loading={loading}
           error={error}
-          empty="No memories stored yet."
+          empty={t('memory.empty')}
           getKey={(r) => r.memory_id ?? JSON.stringify(r)}
           onRowClick={setSelected}
           selection={{ selected: sel, onToggle: toggle, onToggleAll: toggleAll }}
@@ -286,7 +290,7 @@ export function Memory() {
         <Pager page={page} totalPages={meta?.total_pages ?? 1} onPage={setPage} />
       </div>
 
-      <Drawer open={creating} title="New memory" onClose={() => setCreating(false)}>
+      <Drawer open={creating} title={t('memory.newMemory')} onClose={() => setCreating(false)}>
         <MemoryForm
           onSaved={() => {
             setCreating(false)
@@ -297,7 +301,7 @@ export function Memory() {
 
       <Drawer
         open={!!selected}
-        title="Memory"
+        title={t('memory.memory')}
         onClose={() => {
           setSelected(null)
           setEditing(false)
@@ -319,25 +323,25 @@ export function Memory() {
               onClick={() => setEditing(true)}
               className="rounded-md border border-border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:bg-hover hover:text-fg"
             >
-              Edit
+              {t('memory.edit')}
             </button>
             <div>
-              <div className="label mb-1.5">Memory</div>
+              <div className="label mb-1.5">{t('memory.memory')}</div>
               <div className="rounded-lg border border-border bg-inset px-3 py-2.5 text-[14px] text-fg">
                 {selected.memory || '—'}
               </div>
             </div>
             <div>
-              <div className="label mb-1.5">Topics</div>
+              <div className="label mb-1.5">{t('memory.topics')}</div>
               <Topics topics={selected.topics} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <div className="label mb-1.5">Added by</div>
+                <div className="label mb-1.5">{t('memory.addedBy')}</div>
                 <PrimitiveTag agentId={selected.agent_id} teamId={selected.team_id} />
               </div>
               <div>
-                <div className="label mb-1.5">User</div>
+                <div className="label mb-1.5">{t('memory.user')}</div>
                 <div className="font-mono text-[12px] text-muted">
                   {selected.user_id || '—'}
                 </div>
@@ -345,13 +349,13 @@ export function Memory() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <div className="label mb-1.5">Created</div>
+                <div className="label mb-1.5">{t('memory.created')}</div>
                 <div className="font-mono text-[12px] text-muted">
                   {formatDateTime(selected.created_at)}
                 </div>
               </div>
               <div>
-                <div className="label mb-1.5">Updated</div>
+                <div className="label mb-1.5">{t('memory.updated')}</div>
                 <div className="font-mono text-[12px] text-muted">
                   {formatDateTime(selected.updated_at)}
                 </div>

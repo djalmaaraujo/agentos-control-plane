@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Check, Copy, KeyRound, Loader2, Plus, ShieldAlert } from 'lucide-react'
 import { api } from '@/lib/api'
 import { usePaginatedList } from '@/lib/usePaginatedList'
@@ -18,11 +19,12 @@ import { Spinner } from '@/components/ui'
 import { cn } from '@/lib/utils'
 
 function CreatedToken({ token, onClose }: { token: string; onClose: () => void }) {
+  const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
   return (
     <div className="space-y-3">
       <p className="text-[13px] text-amber-300">
-        Copy this token now — it won't be shown again.
+        {t('serviceAccounts.copyToken')}
       </p>
       <button
         onClick={() => {
@@ -43,7 +45,7 @@ function CreatedToken({ token, onClose }: { token: string; onClose: () => void }
         onClick={onClose}
         className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-black hover:opacity-90"
       >
-        Done
+        {t('serviceAccounts.done')}
       </button>
     </div>
   )
@@ -51,10 +53,12 @@ function CreatedToken({ token, onClose }: { token: string; onClose: () => void }
 
 function ScopeChip({
   scope,
+  label,
   checked,
   onToggle
 }: {
   scope: string
+  label?: string
   checked: boolean
   onToggle: () => void
 }) {
@@ -72,7 +76,7 @@ function ScopeChip({
           : 'border-border text-faint hover:border-border hover:text-muted'
       )}
     >
-      {scope}
+      {label ?? scope}
     </button>
   )
 }
@@ -107,6 +111,7 @@ function RunList({
 }
 
 function CreateForm({ onCreated }: { onCreated: (token?: string) => void }) {
+  const { t } = useTranslation()
   const [name, setName] = useState('')
   const [neverExpires, setNeverExpires] = useState(true)
   const [days, setDays] = useState(90)
@@ -139,7 +144,7 @@ function CreateForm({ onCreated }: { onCreated: (token?: string) => void }) {
   const create = async () => {
     if (!name.trim()) return
     if (mode === 'custom' && scopeList.length === 0) {
-      setError('Pick at least one scope, or use the default preset.')
+      setError(t('serviceAccounts.pickScopeError'))
       return
     }
     setBusy(true)
@@ -166,21 +171,21 @@ function CreateForm({ onCreated }: { onCreated: (token?: string) => void }) {
   return (
     <div className="space-y-5">
       <div>
-        <div className="label mb-1.5">Name</div>
+        <div className="label mb-1.5">{t('serviceAccounts.name')}</div>
         <input
           autoFocus
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. ci-deploy"
+          placeholder={t('serviceAccounts.namePlaceholder')}
           className="w-full rounded-md border border-border bg-panel px-3 py-2 text-sm text-fg outline-none focus:border-accent"
         />
         <p className="mt-1 text-[11px] text-faint">
-          Lowercase slug: letters, digits and dashes.
+          {t('serviceAccounts.nameHint')}
         </p>
       </div>
 
       <div>
-        <div className="label mb-1.5">Scopes</div>
+        <div className="label mb-1.5">{t('serviceAccounts.scopes')}</div>
         <div className="flex gap-1 rounded-md border border-border p-0.5">
           {(['default', 'custom'] as const).map((m) => (
             <button
@@ -192,7 +197,7 @@ function CreateForm({ onCreated }: { onCreated: (token?: string) => void }) {
                 mode === m ? 'bg-accent text-black' : 'text-faint hover:text-fg'
               )}
             >
-              {m === 'default' ? 'Default (run + read)' : 'Custom'}
+              {m === 'default' ? t('serviceAccounts.defaultScopes') : t('serviceAccounts.customScopes')}
             </button>
           ))}
         </div>
@@ -219,20 +224,20 @@ function CreateForm({ onCreated }: { onCreated: (token?: string) => void }) {
               onChange={() => toggle(ADMIN_SCOPE)}
             />
             <span className="font-mono text-[12px] text-amber-300">{ADMIN_SCOPE}</span>
-            <span className="text-faint">— full access (overrides everything)</span>
+            <span className="text-faint">{t('serviceAccounts.fullAccess')}</span>
           </label>
 
           {!adminOn && (
             <>
               <div>
-                <div className="label mb-2">Run access</div>
+                <div className="label mb-2">{t('serviceAccounts.runAccess')}</div>
                 <div className="mb-2 flex flex-wrap gap-1.5">
                   {RUN_RESOURCES.map((r) => {
                     const scope = `${r.resource}:run`
                     return (
                       <ScopeChip
                         key={scope}
-                        scope={`any ${r.label.toLowerCase()} · ${scope}`}
+                        scope={`any ${t(r.labelKey).toLowerCase()} · ${scope}`}
                         checked={selected.has(scope)}
                         onToggle={() => toggle(scope)}
                       />
@@ -242,7 +247,7 @@ function CreateForm({ onCreated }: { onCreated: (token?: string) => void }) {
                 {RUN_RESOURCES.map((r) => (
                   <div key={r.kind} className="mb-2">
                     <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-faint">
-                      {r.label}
+                      {t(r.labelKey)}
                     </div>
                     <RunList
                       resource={r.resource}
@@ -255,16 +260,20 @@ function CreateForm({ onCreated }: { onCreated: (token?: string) => void }) {
               </div>
 
               <div>
-                <div className="label mb-2">Data & admin access</div>
+                <div className="label mb-2">{t('serviceAccounts.dataAdminAccess')}</div>
                 <div className="space-y-2">
                   {GLOBAL_SCOPE_GROUPS.map((grp) => (
                     <div key={grp.resource} className="flex items-center gap-2">
-                      <span className="w-32 shrink-0 text-[12px] text-muted">{grp.label}</span>
+                      <span className="w-32 shrink-0 text-[12px] text-muted">{t(grp.labelKey)}</span>
                       <div className="flex flex-wrap gap-1.5">
                         {grp.scopes.map((sc) => (
                           <ScopeChip
                             key={sc.scope}
-                            scope={sc.action + (sc.privileged ? ' ⚠' : '')}
+                            scope={sc.scope}
+                            label={
+                              t(`scopes.actions.${sc.action}`) +
+                              (sc.privileged ? ' ⚠' : '')
+                            }
                             checked={selected.has(sc.scope)}
                             onToggle={() => toggle(sc.scope)}
                           />
@@ -281,18 +290,17 @@ function CreateForm({ onCreated }: { onCreated: (token?: string) => void }) {
             <div className="flex items-start gap-2 rounded-md border border-amber-700/50 bg-amber-950/20 px-3 py-2 text-[12px] text-amber-300">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
-                Privileged scopes selected ({privileged.length}). The token is minted
-                with <span className="font-mono">allow_privileged_scopes</span>.
+                {t('serviceAccounts.privilegedSelected', { count: privileged.length })}
               </span>
             </div>
           )}
 
           <div>
             <div className="label mb-1.5">
-              Selected <span className="text-faint">{scopeList.length}</span>
+              {t('serviceAccounts.selected')} <span className="text-faint">{scopeList.length}</span>
             </div>
             {scopeList.length === 0 ? (
-              <p className="text-[12px] text-faint">Nothing selected yet.</p>
+              <p className="text-[12px] text-faint">{t('serviceAccounts.nothingSelected')}</p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {scopeList.map((s) => (
@@ -321,11 +329,11 @@ function CreateForm({ onCreated }: { onCreated: (token?: string) => void }) {
             checked={neverExpires}
             onChange={(e) => setNeverExpires(e.target.checked)}
           />
-          Never expires
+          {t('serviceAccounts.neverExpires')}
         </label>
         {!neverExpires && (
           <div>
-            <div className="label mb-1.5">Expires in (days)</div>
+            <div className="label mb-1.5">{t('serviceAccounts.expiresIn')}</div>
             <input
               type="number"
               min={1}
@@ -344,13 +352,14 @@ function CreateForm({ onCreated }: { onCreated: (token?: string) => void }) {
         className="flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-black hover:opacity-90 disabled:opacity-40"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-        Create account
+        {t('serviceAccounts.createAccount')}
       </button>
     </div>
   )
 }
 
 export function ServiceAccounts() {
+  const { t } = useTranslation()
   const [creating, setCreating] = useState(false)
   const [newToken, setNewToken] = useState<string | null>(null)
   const { rows, meta, loading, error, page, setPage, reload } =
@@ -364,19 +373,19 @@ export function ServiceAccounts() {
   return (
     <div>
       <PageHeader
-        title="Service Accounts"
+        title={t('serviceAccounts.title')}
         actions={
           <button
             onClick={() => setCreating(true)}
             className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-black hover:opacity-90"
           >
             <Plus className="h-3.5 w-3.5" />
-            Add account
+            {t('serviceAccounts.addAccount')}
           </button>
         }
       >
         <span className="text-[12px] text-faint">
-          Machine tokens that call this AgentOS. {meta?.total_count ?? 0} total.
+          {t('serviceAccounts.subtitle', { count: meta?.total_count ?? 0 })}
         </span>
       </PageHeader>
 
@@ -392,15 +401,15 @@ export function ServiceAccounts() {
                 <KeyRound className="h-6 w-6" />
               </span>
             }
-            title="No service accounts yet"
-            subtitle="Create service accounts with access tokens for services to call this OS."
+            title={t('serviceAccounts.emptyTitle')}
+            subtitle={t('serviceAccounts.emptySubtitle')}
             action={
               <button
                 onClick={() => setCreating(true)}
                 className="flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-black hover:opacity-90"
               >
                 <Plus className="h-4 w-4" />
-                Add account
+                {t('serviceAccounts.addAccount')}
               </button>
             }
           />
@@ -410,12 +419,12 @@ export function ServiceAccounts() {
               columns={[
                 {
                   key: 'name',
-                  header: 'Name',
+                  header: t('serviceAccounts.name'),
                   render: (r) => <span className="text-fg">{r.name || r.id}</span>
                 },
                 {
                   key: 'token',
-                  header: 'Token',
+                  header: t('serviceAccounts.token'),
                   render: (r) => (
                     <span className="font-mono text-[12px] text-faint">
                       {r.token_prefix || r.token_preview || '••••••••'}…
@@ -424,11 +433,11 @@ export function ServiceAccounts() {
                 },
                 {
                   key: 'scopes',
-                  header: 'Scopes',
+                  header: t('serviceAccounts.scopesHeader'),
                   render: (r) => {
                     const scopes = r.scopes ?? []
                     if (scopes.length === 0)
-                      return <span className="text-faint">default</span>
+                      return <span className="text-faint">{t('serviceAccounts.default')}</span>
                     const first = scopes[0]?.raw
                     return (
                       <span className="font-mono text-[11px] text-muted">
@@ -442,12 +451,12 @@ export function ServiceAccounts() {
                 },
                 {
                   key: 'last_used_at',
-                  header: 'Last used',
+                  header: t('serviceAccounts.lastUsed'),
                   render: (r) => formatDateTime(r.last_used_at)
                 },
                 {
                   key: 'created_at',
-                  header: 'Created',
+                  header: t('serviceAccounts.created'),
                   align: 'right',
                   render: (r) => (
                     <span className="font-mono text-[12px] text-faint">
@@ -481,7 +490,9 @@ export function ServiceAccounts() {
 
       <Drawer
         open={creating || !!newToken}
-        title={newToken ? 'Account created' : 'Add service account'}
+        title={
+          newToken ? t('serviceAccounts.createdTitle') : t('serviceAccounts.createTitle')
+        }
         onClose={() => {
           setCreating(false)
           setNewToken(null)

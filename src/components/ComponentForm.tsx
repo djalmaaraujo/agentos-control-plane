@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ChevronRight } from 'lucide-react'
 import type { ComponentType } from '@/lib/types'
 import { JsonEditor } from './JsonEditor'
@@ -64,6 +65,7 @@ function MultiChips({
   onToggle: (v: string) => void
   labelOf?: (v: string) => string
 }) {
+  const { t } = useTranslation()
   const [q, setQ] = useState('')
   const shown = q
     ? options.filter((o) => (labelOf?.(o) ?? o).toLowerCase().includes(q.toLowerCase()))
@@ -73,11 +75,11 @@ function MultiChips({
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Filter…"
+        placeholder={t('studioForm.filter')}
         className="mb-2 w-full bg-transparent px-1 text-[12px] text-fg outline-none placeholder:text-faint"
       />
       <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
-        {shown.length === 0 && <span className="px-1 text-[12px] text-faint">None</span>}
+        {shown.length === 0 && <span className="px-1 text-[12px] text-faint">{t('studioForm.none')}</span>}
         {shown.map((o) => {
           const on = selected.includes(o)
           return (
@@ -112,6 +114,7 @@ export function ComponentForm({
   onChange: (c: Config) => void
   options: FormOptions
 }) {
+  const { t } = useTranslation()
   const [advanced, setAdvanced] = useState(false)
 
   const set = (key: string, value: unknown) => {
@@ -140,7 +143,7 @@ export function ComponentForm({
     return (
       <div className="space-y-4">
         <div>
-          <Label>Description</Label>
+          <Label>{t('studioForm.description')}</Label>
           <input
             value={str('description')}
             onChange={(e) => set('description', e.target.value)}
@@ -148,9 +151,9 @@ export function ComponentForm({
           />
         </div>
         <div>
-          <Label>Config (JSON)</Label>
+          <Label>{t('studioForm.configJson')}</Label>
           <p className="mb-2 text-[11px] text-faint">
-            Workflows are defined by their steps — edit the config directly.
+            {t('studioForm.workflowNote')}
           </p>
           <JsonEditor
             value={JSON.stringify(config, null, 2)}
@@ -170,13 +173,13 @@ export function ComponentForm({
   return (
     <div className="space-y-4">
       <div>
-        <Label>Model</Label>
+        <Label>{t('studioForm.model')}</Label>
         <select
           value={modelId}
           onChange={(e) => set('model', e.target.value ? { id: e.target.value } : undefined)}
           className="w-full rounded-md border border-border bg-panel px-3 py-2 text-sm text-muted outline-none"
         >
-          <option value="">Default</option>
+          <option value="">{t('studioForm.defaultModel')}</option>
           {options.models.map((m) => (
             <option key={m.id} value={m.id}>
               {m.id} {m.provider ? `· ${m.provider}` : ''}
@@ -186,7 +189,7 @@ export function ComponentForm({
       </div>
 
       <div>
-        <Label>Instructions</Label>
+        <Label>{t('studioForm.instructions')}</Label>
         <textarea
           value={str('instructions')}
           onChange={(e) => set('instructions', e.target.value)}
@@ -196,7 +199,7 @@ export function ComponentForm({
       </div>
 
       <div>
-        <Label>Description</Label>
+        <Label>{t('studioForm.description')}</Label>
         <input
           value={str('description')}
           onChange={(e) => set('description', e.target.value)}
@@ -207,7 +210,7 @@ export function ComponentForm({
       {type === 'agent' && (
         <>
           <div>
-            <Label>Role</Label>
+            <Label>{t('studioForm.role')}</Label>
             <input
               value={str('role')}
               onChange={(e) => set('role', e.target.value)}
@@ -215,7 +218,7 @@ export function ComponentForm({
             />
           </div>
           <div>
-            <Label>Tools</Label>
+            <Label>{t('studioForm.tools')}</Label>
             <MultiChips
               options={options.tools}
               selected={arr('tools')}
@@ -228,19 +231,19 @@ export function ComponentForm({
       {type === 'team' && (
         <>
           <div>
-            <Label>Mode</Label>
+            <Label>{t('studioForm.mode')}</Label>
             <select
               value={str('mode') || 'coordinate'}
               onChange={(e) => set('mode', e.target.value)}
               className="w-full rounded-md border border-border bg-panel px-3 py-2 text-sm text-muted outline-none"
             >
-              <option value="coordinate">Coordinate</option>
-              <option value="route">Route</option>
-              <option value="collaborate">Collaborate</option>
+              <option value="coordinate">{t('studioForm.modeCoordinate')}</option>
+              <option value="route">{t('studioForm.modeRoute')}</option>
+              <option value="collaborate">{t('studioForm.modeCollaborate')}</option>
             </select>
           </div>
           <div>
-            <Label>Members</Label>
+            <Label>{t('studioForm.members')}</Label>
             <MultiChips
               options={options.agents.map((a) => a.id)}
               selected={arr('members')}
@@ -252,22 +255,22 @@ export function ComponentForm({
       )}
 
       <div className="space-y-3 rounded-lg border border-border-soft p-3">
-        <Row label="Markdown">
+        <Row label={t('studioForm.markdown')}>
           <Toggle checked={bool('markdown')} onChange={(v) => set('markdown', v)} />
         </Row>
-        <Row label="Add history to context">
+        <Row label={t('studioForm.addHistory')}>
           <Toggle
             checked={bool('add_history_to_context', true)}
             onChange={(v) => set('add_history_to_context', v)}
           />
         </Row>
-        <Row label="Add datetime to context">
+        <Row label={t('studioForm.addDatetime')}>
           <Toggle
             checked={bool('add_datetime_to_context', true)}
             onChange={(v) => set('add_datetime_to_context', v)}
           />
         </Row>
-        <Row label="History runs">
+        <Row label={t('studioForm.historyRuns')}>
           <input
             type="number"
             min={0}
@@ -291,7 +294,7 @@ export function ComponentForm({
           className="flex w-full items-center gap-2 px-3 py-2 text-left"
         >
           <ChevronRight className={cn('h-3.5 w-3.5 text-faint transition-transform', advanced && 'rotate-90')} />
-          <span className="label">Advanced — raw config JSON</span>
+          <span className="label">{t('studioForm.advanced')}</span>
         </button>
         {advanced && (
           <div className="p-3 pt-0">

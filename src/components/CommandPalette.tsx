@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   Bot,
   CornerDownLeft,
@@ -25,6 +26,7 @@ interface Item {
 }
 
 export function CommandPalette() {
+  const { t } = useTranslation()
   const { config, servers, active, setActive } = useOS()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -67,7 +69,7 @@ export function CommandPalette() {
       list.push({
         id: `recent-${s.session_id}`,
         label: s.session_name || s.session_id,
-        group: 'Recents',
+        group: 'commandPalette.recents',
         icon: MessageSquare,
         action: () => navigate('/sessions')
       })
@@ -75,8 +77,8 @@ export function CommandPalette() {
     for (const nav of NAV) {
       list.push({
         id: `nav-${nav.to}`,
-        label: nav.label,
-        group: 'Pages',
+        label: t(nav.labelKey),
+        group: 'commandPalette.pages',
         icon: nav.icon as typeof Bot,
         action: () => navigate(nav.to)
       })
@@ -96,19 +98,19 @@ export function CommandPalette() {
           action: () => navigate(`/chat?type=${kind}&id=${c.id}`)
         })
     }
-    push(config?.agents, 'agent', 'Agents', Bot)
-    push(config?.teams, 'team', 'Teams', Users)
-    push(config?.workflows, 'workflow', 'Workflows', Workflow)
+    push(config?.agents, 'agent', 'commandPalette.agents', Bot)
+    push(config?.teams, 'team', 'commandPalette.teams', Users)
+    push(config?.workflows, 'workflow', 'commandPalette.workflows', Workflow)
     for (const srv of servers)
       list.push({
         id: `srv-${srv.id}`,
-        label: `Switch to ${srv.name}${srv.id === active.id ? ' (current)' : ''}`,
-        group: 'Servers',
+        label: `${t('commandPalette.switchTo', { name: srv.name })}${srv.id === active.id ? ` ${t('commandPalette.current')}` : ''}`,
+        group: 'commandPalette.servers',
         icon: Globe,
         action: () => setActive(srv.id)
       })
     return list
-  }, [open, recents.data, config, servers, active.id, navigate, setActive])
+  }, [open, recents.data, config, servers, active.id, navigate, setActive, t])
 
   const filtered = useMemo(() => {
     const term = query.toLowerCase().trim()
@@ -147,13 +149,13 @@ export function CommandPalette() {
                 run(filtered[cursor])
               }
             }}
-            placeholder="Type a command or search…"
+            placeholder={t('commandPalette.placeholder')}
             className="w-full bg-transparent py-3.5 text-sm text-fg outline-none placeholder:text-faint"
           />
         </div>
         <div className="max-h-96 overflow-y-auto p-1.5">
           {filtered.length === 0 && (
-            <div className="px-3 py-8 text-center text-sm text-faint">No matches</div>
+            <div className="px-3 py-8 text-center text-sm text-faint">{t('commandPalette.noMatches')}</div>
           )}
           {filtered.map((i, idx) => {
             const Icon = i.icon
@@ -162,7 +164,7 @@ export function CommandPalette() {
               <div key={i.id}>
                 {showHeader && (
                   <div className="px-3 pb-1 pt-2 font-mono text-[10px] uppercase tracking-wider text-faint">
-                    {i.group}
+                    {t(i.group)}
                   </div>
                 )}
                 <button
@@ -186,7 +188,7 @@ export function CommandPalette() {
             {active.name}
           </span>
           <span className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-faint">
-            <CornerDownLeft className="h-3 w-3" /> select · esc close
+            <CornerDownLeft className="h-3 w-3" /> {t('commandPalette.selectHint')}
           </span>
         </div>
       </div>

@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Bot, Check, ChevronLeft, ChevronRight, Trash2, Users, Workflow, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Spinner } from './ui'
 
 // Inline delete with a two-step confirm, for use inside a table action cell.
 export function ConfirmDelete({ onConfirm }: { onConfirm: () => Promise<void> }) {
+  const { t } = useTranslation()
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const run = async () => {
@@ -20,7 +22,7 @@ export function ConfirmDelete({ onConfirm }: { onConfirm: () => Promise<void> })
     <div className="flex justify-end" onClick={(e) => e.stopPropagation()}>
       {confirm ? (
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] text-red-300">Delete?</span>
+          <span className="text-[11px] text-red-300">{t('common.deleteQuestion')}</span>
           <button disabled={busy} onClick={run} className="text-red-400 hover:text-red-300">
             <Check className="h-3.5 w-3.5" />
           </button>
@@ -29,7 +31,7 @@ export function ConfirmDelete({ onConfirm }: { onConfirm: () => Promise<void> })
           </button>
         </div>
       ) : (
-        <button onClick={() => setConfirm(true)} className="text-faint hover:text-red-300" title="Delete">
+        <button onClick={() => setConfirm(true)} className="text-faint hover:text-red-300" title={t('common.delete')}>
           <Trash2 className="h-3.5 w-3.5" />
         </button>
       )}
@@ -116,6 +118,7 @@ export function DataTable<T>({
   onRowClick?: (row: T) => void
   selection?: TableSelection
 }) {
+  const { t } = useTranslation()
   const align = (a?: string) =>
     a === 'right' ? 'text-right' : a === 'center' ? 'text-center' : 'text-left'
   const colCount = columns.length + (selection ? 1 : 0)
@@ -174,7 +177,7 @@ export function DataTable<T>({
                 colSpan={colCount}
                 className="px-4 py-16 text-center text-sm text-faint"
               >
-                {empty ?? 'Nothing here yet.'}
+                {empty ?? t('common.nothingHere')}
               </td>
             </tr>
           )}
@@ -297,6 +300,7 @@ export function JsonBlock({ value }: { value: unknown }) {
 }
 
 export function StatusPill({ status }: { status?: string }) {
+  const { t } = useTranslation()
   const s = (status ?? '').toLowerCase()
   const tone =
     s.includes('complete') || s.includes('success') || s.includes('pass') || s === 'ok'
@@ -313,7 +317,7 @@ export function StatusPill({ status }: { status?: string }) {
         tone
       )}
     >
-      {status ?? '—'}
+      {status ? t(`status.${s}`, { defaultValue: status }) : '—'}
     </span>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Check, Loader2, Pencil, X } from 'lucide-react'
 import { api } from '@/lib/api'
 import { usePaginatedList } from '@/lib/usePaginatedList'
@@ -17,12 +18,12 @@ import {
 } from '@/components/data'
 import { DbTableHeader } from '@/components/shared'
 
-const MODULES: Record<string, { title: string; type: string }> = {
-  'user-memories': { title: 'User Memories', type: 'user_memory' },
-  'user-profiles': { title: 'User Profiles', type: 'user_profile' },
-  'entity-memories': { title: 'Entity Memories', type: 'entity_memory' },
-  'session-context': { title: 'Session Context', type: 'session_summary' },
-  'decision-logs': { title: 'Decision Logs', type: 'decision_log' }
+const MODULES: Record<string, { titleKey: string; type: string }> = {
+  'user-memories': { titleKey: 'learning.modules.userMemories', type: 'user_memory' },
+  'user-profiles': { titleKey: 'learning.modules.userProfiles', type: 'user_profile' },
+  'entity-memories': { titleKey: 'learning.modules.entityMemories', type: 'entity_memory' },
+  'session-context': { titleKey: 'learning.modules.sessionContext', type: 'session_summary' },
+  'decision-logs': { titleKey: 'learning.modules.decisionLogs', type: 'decision_log' }
 }
 
 function firstMemory(row: LearningRow) {
@@ -55,6 +56,7 @@ function cnBox(mono?: boolean) {
 }
 
 export function Learning() {
+  const { t } = useTranslation()
   const { module = 'user-memories' } = useParams()
   const mod = MODULES[module] ?? MODULES['user-memories']
   const { config } = useOS()
@@ -136,7 +138,7 @@ export function Learning() {
   return (
     <div>
       <PageHeader
-        title={mod.title}
+        title={t(mod.titleKey)}
         actions={
           (users.data?.data?.length ?? 0) > 0 && (
             <select
@@ -144,7 +146,7 @@ export function Learning() {
               onChange={(e) => setUser(e.target.value)}
               className="rounded-md border border-border bg-panel px-3 py-1.5 text-[12px] text-muted outline-none hover:bg-hover"
             >
-              <option value="">All users</option>
+              <option value="">{t('learning.allUsers')}</option>
               {users.data?.data.map((u) => (
                 <option key={u.user_id} value={u.user_id}>
                   {u.user_id}
@@ -156,9 +158,9 @@ export function Learning() {
       >
         <DbTableHeader
           items={[
-            { label: 'Database', value: config?.os_database },
-            { label: 'Table', value: 'agno_learnings' },
-            { label: 'Total', value: meta?.total_count ?? '—' }
+            { label: t('common.database'), value: config?.os_database },
+            { label: t('common.table'), value: 'agno_learnings' },
+            { label: t('common.total'), value: meta?.total_count ?? '—' }
           ]}
         />
       </PageHeader>
@@ -168,7 +170,7 @@ export function Learning() {
           columns={[
             {
               key: 'memory',
-              header: 'Memory',
+              header: t('learning.memory'),
               render: (r) => (
                 <span className="line-clamp-2 text-fg">
                   {firstMemory(r)?.content || '—'}
@@ -177,13 +179,13 @@ export function Learning() {
             },
             {
               key: 'component',
-              header: 'Added by',
+              header: t('learning.addedBy'),
               render: (r) => <PrimitiveTag agentId={r.agent_id} teamId={r.team_id} />
             },
-            { key: 'user_id', header: 'User', render: (r) => r.user_id || '—' },
+            { key: 'user_id', header: t('learning.user'), render: (r) => r.user_id || '—' },
             {
               key: 'updated_at',
-              header: 'Updated',
+              header: t('learning.updated'),
               align: 'right',
               render: (r) => (
                 <span className="font-mono text-[12px] text-faint">
@@ -203,7 +205,7 @@ export function Learning() {
           rows={rows}
           loading={loading}
           error={error}
-          empty={`No ${mod.title.toLowerCase()} yet.`}
+          empty={t('learning.empty', { title: t(mod.titleKey) })}
           getKey={(r) => r.learning_id}
           onRowClick={setSelected}
         />
@@ -212,7 +214,7 @@ export function Learning() {
 
       <Drawer
         open={!!selected}
-        title={<span className="line-clamp-1">{mem?.content ?? mod.title}</span>}
+        title={<span className="line-clamp-1">{mem?.content ?? t(mod.titleKey)}</span>}
         onClose={() => {
           setSelected(null)
           setEditing(false)
@@ -222,13 +224,13 @@ export function Learning() {
           <div className="space-y-5">
             <div>
               <div className="mb-1 flex items-center justify-between">
-                <span className="label">Content</span>
+                <span className="label">{t('learning.content')}</span>
                 {!editing && (
                   <button
                     onClick={startEdit}
                     className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-faint hover:text-fg"
                   >
-                    <Pencil className="h-3 w-3" /> edit
+                    <Pencil className="h-3 w-3" /> {t('learning.edit')}
                   </button>
                 )}
               </div>
@@ -248,13 +250,13 @@ export function Learning() {
                       className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-black hover:opacity-90 disabled:opacity-40"
                     >
                       {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                      Save
+                      {t('learning.save')}
                     </button>
                     <button
                       onClick={() => setEditing(false)}
                       className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[12px] text-muted hover:bg-hover hover:text-fg"
                     >
-                      <X className="h-3.5 w-3.5" /> Cancel
+                      <X className="h-3.5 w-3.5" /> {t('learning.cancel')}
                     </button>
                   </div>
                 </div>
@@ -264,11 +266,11 @@ export function Learning() {
                 </div>
               )}
             </div>
-            <Field label="Added by agent" value={mem?.added_by_agent ?? selected.agent_id} mono />
-            {mem?.source && <Field label="Source" value={mem.source} />}
+            <Field label={t('learning.addedByAgent')} value={mem?.added_by_agent ?? selected.agent_id} mono />
+            {mem?.source && <Field label={t('learning.source')} value={mem.source} />}
             <div className="grid grid-cols-2 gap-4">
-              <Field label="Created at" value={formatDateTime(selected.created_at)} mono />
-              <Field label="Updated at" value={formatDateTime(selected.updated_at)} mono />
+              <Field label={t('learning.createdAt')} value={formatDateTime(selected.created_at)} mono />
+              <Field label={t('learning.updatedAt')} value={formatDateTime(selected.updated_at)} mono />
             </div>
           </div>
         )}

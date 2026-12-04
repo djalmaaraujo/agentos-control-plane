@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -53,6 +54,7 @@ function RootNode({ data }: NodeProps) {
 }
 
 function MemberNode({ data }: NodeProps) {
+  const { t } = useTranslation()
   const d = data as { label: string; onRemove: () => void }
   return (
     <div className="group flex min-w-[160px] items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 shadow">
@@ -62,7 +64,7 @@ function MemberNode({ data }: NodeProps) {
       <button
         onClick={d.onRemove}
         className="text-faint opacity-0 hover:text-red-300 group-hover:opacity-100"
-        title="Remove"
+        title={t('studioCanvas.remove')}
       >
         <X className="h-3.5 w-3.5" />
       </button>
@@ -139,13 +141,14 @@ function Palette({
   teams: { id: string; name?: string }[]
   functions: string[]
 }) {
+  const { t } = useTranslation()
   const availableAgents = agents.filter((a) => !(type === 'team' && members.includes(a.id)))
   return (
     <div className="absolute left-3 top-3 z-10 max-h-[calc(100%-24px)] w-52 overflow-y-auto rounded-lg border border-border bg-panel/95 p-2.5 backdrop-blur">
-      <div className="label mb-1.5">Drag to add</div>
+      <div className="label mb-1.5">{t('studioCanvas.dragToAdd')}</div>
       <div className="space-y-2">
         <div>
-          <div className="mb-1 font-mono text-[9px] uppercase text-faint">Agents</div>
+          <div className="mb-1 font-mono text-[9px] uppercase text-faint">{t('studioCanvas.agents')}</div>
           <div className="flex flex-wrap gap-1">
             {availableAgents.map((a) => (
               <PaletteItem
@@ -160,7 +163,7 @@ function Palette({
         {type === 'workflow' && (
           <>
             <div>
-              <div className="mb-1 font-mono text-[9px] uppercase text-faint">Teams</div>
+              <div className="mb-1 font-mono text-[9px] uppercase text-faint">{t('studioCanvas.teams')}</div>
               <div className="flex flex-wrap gap-1">
                 {teams.map((t) => (
                   <PaletteItem
@@ -172,7 +175,7 @@ function Palette({
               </div>
             </div>
             <div>
-              <div className="mb-1 font-mono text-[9px] uppercase text-faint">Functions</div>
+              <div className="mb-1 font-mono text-[9px] uppercase text-faint">{t('studioCanvas.functions')}</div>
               <div className="flex flex-wrap gap-1">
                 {functions.map((f) => (
                   <PaletteItem key={f} icon={Wrench} item={{ kind: 'function', id: f, name: f }} />
@@ -205,6 +208,7 @@ function Canvas({
   teams: { id: string; name?: string }[]
   functions: string[]
 }) {
+  const { t } = useTranslation()
   const { screenToFlowPosition } = useReactFlow()
   const members = Array.isArray(config.members) ? (config.members as string[]) : []
   const steps = Array.isArray(config.steps) ? (config.steps as StepLike[]) : []
@@ -258,7 +262,7 @@ function Canvas({
           type: 'step',
           position: at(id, { x: 20, y: 120 + i * 110 }),
           data: {
-            label: st.name || `Step ${i + 1}`,
+            label: st.name || t('studioCanvas.step', { number: i + 1 }),
             sub: st.agent_id || st.team_id || st.function_name || '',
             kind,
             first: i === 0,
@@ -347,7 +351,7 @@ function Canvas({
       {(type === 'team' ? members.length === 0 : steps.length === 0) && (
         <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
           <span className="text-[13px] text-faint">
-            Drag {type === 'team' ? 'agents' : 'agents, teams or functions'} from the palette
+            {type === 'team' ? t('studioCanvas.emptyTeam') : t('studioCanvas.emptyWorkflow')}
           </span>
         </div>
       )}

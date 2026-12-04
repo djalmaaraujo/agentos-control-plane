@@ -1,4 +1,7 @@
+import i18n from '@/i18n'
+
 // Formatting helpers. AgentOS timestamps come as ISO strings or unix seconds.
+const locale = () => i18n.resolvedLanguage || undefined
 
 function toDate(v?: string | number | null): Date | null {
   if (v === undefined || v === null || v === '') return null
@@ -17,7 +20,7 @@ function toDate(v?: string | number | null): Date | null {
 export function formatDateTime(v?: string | number | null): string {
   const d = toDate(v)
   if (!d) return '—'
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(locale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -31,7 +34,7 @@ export function relativeTime(v?: string | number | null): string {
   if (!d) return '—'
   const diff = d.getTime() - Date.now()
   const abs = Math.abs(diff)
-  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
+  const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' })
   const units: [Intl.RelativeTimeFormatUnit, number][] = [
     ['year', 31536000000],
     ['month', 2592000000],
@@ -50,12 +53,12 @@ export function relativeTime(v?: string | number | null): string {
 
 export function formatNumber(n?: number | null): string {
   if (n === undefined || n === null) return '0'
-  return new Intl.NumberFormat().format(n)
+  return new Intl.NumberFormat(locale()).format(n)
 }
 
 export function formatCompact(n?: number | null): string {
   if (n === undefined || n === null) return '0'
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(locale(), {
     notation: 'compact',
     maximumFractionDigits: 1
   }).format(n)

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import i18n from '@/i18n'
 import { ApiError } from './api'
 
 interface State<T> {
@@ -30,9 +31,9 @@ export function useApi<T>(
         const message =
           err instanceof ApiError
             ? err.status === 401 || err.status === 403
-              ? 'Not authorized — check the OS security key.'
-              : `Request failed (${err.status})`
-            : 'Could not reach the AgentOS runtime.'
+              ? i18n.t('errors.unauthorized')
+              : i18n.t('errors.requestFailed', { status: err.status })
+            : i18n.t('errors.unreachable')
         setState({ data: null, error: message, loading: false })
       })
     return () => controller.abort()

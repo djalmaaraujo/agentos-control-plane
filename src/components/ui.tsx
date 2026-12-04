@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -73,6 +74,7 @@ export function ErrorState({
   message: string
   onRetry?: () => void
 }) {
+  const { t } = useTranslation()
   return (
     <div className="rounded-lg border border-red-900/50 bg-red-950/20 px-4 py-4 text-sm text-red-300">
       <p>{message}</p>
@@ -81,7 +83,7 @@ export function ErrorState({
           onClick={onRetry}
           className="mt-3 rounded border border-red-900/60 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-red-200 hover:bg-red-950/40"
         >
-          Retry
+          {t('common.retry')}
         </button>
       )}
     </div>

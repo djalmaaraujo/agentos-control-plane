@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { api } from '@/lib/api'
 import { useApi } from '@/lib/useApi'
 import { modelLabel } from '@/lib/utils'
@@ -17,6 +18,7 @@ function Field({ label, value }: { label: string; value?: React.ReactNode }) {
 }
 
 function Detail({ kind, id }: { kind: Kind; id: string }) {
+  const { t } = useTranslation()
   const { data, loading, error } = useApi<ComponentDetail>(
     (s) => (kind === 'team' ? api.team(id, s) : api.agent(id, s)),
     [kind, id]
@@ -32,25 +34,25 @@ function Detail({ kind, id }: { kind: Kind; id: string }) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3">
-        <Field label="ID" value={<span className="font-mono text-[12px]">{data.id}</span>} />
-        <Field label="Model" value={modelLabel(data.model) || '—'} />
+        <Field label={t('component.id')} value={<span className="font-mono text-[12px]">{data.id}</span>} />
+        <Field label={t('component.model')} value={modelLabel(data.model) || '—'} />
         <Field
-          label="Reasoning"
-          value={data.reasoning?.reasoning ? 'On' : 'Off'}
+          label={t('component.reasoning')}
+          value={data.reasoning?.reasoning ? t('component.on') : t('component.off')}
         />
         <Field
-          label="History"
+          label={t('component.history')}
           value={
             data.sessions?.add_history_to_context
-              ? `${data.sessions?.num_history_runs ?? '—'} runs`
-              : 'Off'
+              ? t('component.historyRuns', { count: data.sessions?.num_history_runs ?? '—' })
+              : t('component.off')
           }
         />
       </div>
 
       {data.members && data.members.length > 0 && (
         <div>
-          <div className="label mb-2">Members</div>
+          <div className="label mb-2">{t('component.members')}</div>
           <div className="flex flex-wrap gap-1.5">
             {data.members.map((m) => (
               <span
@@ -65,19 +67,23 @@ function Detail({ kind, id }: { kind: Kind; id: string }) {
       )}
 
       <div>
-        <div className="label mb-2">Tools ({tools.length})</div>
+        <div className="label mb-2">{t('component.tools', { count: tools.length })}</div>
         {tools.length === 0 ? (
-          <p className="text-[13px] text-faint">No tools.</p>
+          <p className="text-[13px] text-faint">{t('component.noTools')}</p>
         ) : (
           <div className="flex flex-wrap gap-1.5">
-            {tools.map((t) => (
+            {tools.map((tool) => (
               <span
-                key={t.name}
+                key={tool.name}
                 className="rounded border border-border bg-inset px-2 py-1 font-mono text-[11px] text-muted"
-                title={t.requires_confirmation ? 'Requires approval' : undefined}
+                title={
+                  tool.requires_confirmation
+                    ? t('component.requiresApproval')
+                    : undefined
+                }
               >
-                {t.name}
-                {t.requires_confirmation && (
+                {tool.name}
+                {tool.requires_confirmation && (
                   <span className="ml-1 text-accent">•</span>
                 )}
               </span>
@@ -88,7 +94,7 @@ function Detail({ kind, id }: { kind: Kind; id: string }) {
 
       {instructions && (
         <div>
-          <div className="label mb-2">Instructions</div>
+          <div className="label mb-2">{t('component.instructions')}</div>
           <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg border border-border bg-inset p-3 text-[12px] leading-relaxed text-muted">
             {instructions}
           </pre>
@@ -105,6 +111,7 @@ export function ConfigDrawer({
   target: { kind: Kind; component: ComponentRef } | null
   onClose: () => void
 }) {
+  const { t } = useTranslation()
   return (
     <Drawer
       open={!!target}
@@ -112,7 +119,7 @@ export function ConfigDrawer({
         target && (
           <span className="flex items-center gap-2">
             {target.component.name}
-            <Badge>{target.kind}</Badge>
+            <Badge>{t(`studio.${target.kind}`)}</Badge>
           </span>
         )
       }
